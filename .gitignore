@@ -1,0 +1,51 @@
+# ============================================================================
+# Dépendances PHP / Composer
+# ============================================================================
+/vendor/
+composer.phar
+
+# Gardez composer.lock versionné pour une application (recommandé)
+# Décommentez la ligne suivante uniquement s'il s'agit d'une bibliothèque :
+# composer.lock
+
+# ============================================================================
+# Configuration sensible & secrets (ne jamais versionner)
+# ============================================================================
+.env
+.env.*
+!.env.example
+
+# ============================================================================
+# Fichiers générés à l'exécution (logs, cache, uploads, sessions)
+# ============================================================================
+/logs/
+*.log
+
+/cache/
+/storage/cache/
+
+# Dossiers d'upload (garder le dossier vide via .gitkeep si nécessaire)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# ============================================================================
+# Outils de test & qualité de code
+# ============================================================================
+/.phpunit.result.cache
+/coverage/
+/clover.xml
+
+# ============================================================================
+# Éditeurs, IDE & système d'exploitation
+# ============================================================================
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# macOS / Windows / Linux
+.DS_Store
+Thumbs.db
