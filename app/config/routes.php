@@ -1,0 +1,53 @@
+<?php
+
+use app\controllers\ApiExampleController;
+use app\controllers\AnimalController;
+use app\controllers\ContactUrgenceController;
+use app\controllers\PersonneController;
+use app\controllers\ProprietaireAnimalController;
+use app\controllers\ProprietaireController;
+use app\controllers\RaceController;
+use app\middlewares\SecurityHeadersMiddleware;
+use app\controllers\VeterinaireController;
+use flight\Engine;
+use flight\net\Router;
+
+/** 
+ * @var Router $router 
+ * @var Engine $app
+ */
+
+// This wraps all routes in the group with the SecurityHeadersMiddleware
+$router->group('', function(Router $router) use ($app) {
+
+	$router->get('/', [ AnimalController::class, 'pageIndex' ]);
+	$router->get('/animaux', [ AnimalController::class, 'pageIndex' ]);
+	$router->get('/animaux/@id:[0-9]+', [ AnimalController::class, 'pageShow' ]);
+
+	$router->group('/api', function(Router $router) {
+		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
+		$router->get('/animaux', [ AnimalController::class, 'index' ]);
+		$router->post('/animaux', [ AnimalController::class, 'store' ]);
+		$router->get('/animaux/@id:[0-9]+', [ AnimalController::class, 'show' ]);
+		$router->put('/animaux/@id:[0-9]+', [ AnimalController::class, 'update' ]);
+		$router->delete('/animaux/@id:[0-9]+', [ AnimalController::class, 'destroy' ]);
+
+		$entities = [
+			'/personnes' => PersonneController::class,
+			'/races' => RaceController::class,
+			'/proprietaires' => ProprietaireController::class,
+			'/proprietaire-animaux' => ProprietaireAnimalController::class,
+			'/contacts-urgence' => ContactUrgenceController::class,
+			'/veterinaires' => VeterinaireController::class,
+		];
+
+		foreach ($entities as $path => $controller) {
+			$router->get($path, [ $controller, 'index' ]);
+			$router->post($path, [ $controller, 'store' ]);
+			$router->get($path . '/@id:[0-9]+', [ $controller, 'show' ]);
+			$router->put($path . '/@id:[0-9]+', [ $controller, 'update' ]);
+			$router->delete($path . '/@id:[0-9]+', [ $controller, 'destroy' ]);
+		}
+	});
+	
+}, [ SecurityHeadersMiddleware::class ]);
