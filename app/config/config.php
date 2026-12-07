@@ -72,14 +72,9 @@ return [
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/
-    'database' => [
-		'driver'   => 'pgsql',
-		'host'     => 'localhost',
-		'port'     => 5432,
-		'dbname'   => 'animalerie',
-		'user'     => 'veterinaire',
-		'password' => 'veterinaire', // À charger via getenv() / $_ENV en production
-		'charset'  => 'utf8',
+	'database' => [
+		'driver'    => 'sqlite',
+		'file_path' => PROJECT_ROOT . '/database/veterinaire.sqlite',
 	],
 
 	/**************************************

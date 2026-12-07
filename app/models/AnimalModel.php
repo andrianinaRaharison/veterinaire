@@ -33,21 +33,21 @@ class AnimalModel extends AbstractEntityModel
 
         if ($search !== '') {
             $where = "
-                WHERE a.nom ILIKE :q_nom
-                   OR a.espece ILIKE :q_espece
-                   OR r.nom ILIKE :q_race
+                WHERE a.nom LIKE :q_nom COLLATE NOCASE
+                   OR a.espece LIKE :q_espece COLLATE NOCASE
+                   OR r.nom LIKE :q_race COLLATE NOCASE
                    OR EXISTS (
                        SELECT 1
                        FROM proprietaire_animal pa
                        JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
                        JOIN personne p ON p.id_personne = pr.id_personne
-                       WHERE pa.id_animal = a.id_animal AND p.nom ILIKE :q_proprietaire
+                       WHERE pa.id_animal = a.id_animal AND p.nom LIKE :q_proprietaire COLLATE NOCASE
                    )
                    OR EXISTS (
                        SELECT 1
                        FROM contact_urgence cu
                        JOIN personne p ON p.id_personne = cu.id_personne
-                       WHERE cu.id_animal = a.id_animal AND p.nom ILIKE :q_contact
+                       WHERE cu.id_animal = a.id_animal AND p.nom LIKE :q_contact COLLATE NOCASE
                    )
             ";
             $pattern = '%' . $search . '%';
@@ -64,22 +64,30 @@ class AnimalModel extends AbstractEntityModel
             SELECT a.id_animal, a.nom, a.espece, a.poids, a.id_race,
                    r.nom AS race, r.poids_moyen,
                    (
-                       SELECT string_agg(DISTINCT p.nom, ', ' ORDER BY p.nom)
-                       FROM proprietaire_animal pa
-                       JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
-                       JOIN personne p ON p.id_personne = pr.id_personne
-                       WHERE pa.id_animal = a.id_animal
+                       SELECT group_concat(nom, ', ')
+                       FROM (
+                           SELECT DISTINCT p.nom AS nom
+                           FROM proprietaire_animal pa
+                           JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
+                           JOIN personne p ON p.id_personne = pr.id_personne
+                           WHERE pa.id_animal = a.id_animal
+                           ORDER BY p.nom
+                       )
                    ) AS proprietaires,
                    (
-                       SELECT string_agg(DISTINCT p.nom, ', ' ORDER BY p.nom)
-                       FROM contact_urgence cu
-                       JOIN personne p ON p.id_personne = cu.id_personne
-                       WHERE cu.id_animal = a.id_animal
+                       SELECT group_concat(nom, ', ')
+                       FROM (
+                           SELECT DISTINCT p.nom AS nom
+                           FROM contact_urgence cu
+                           JOIN personne p ON p.id_personne = cu.id_personne
+                           WHERE cu.id_animal = a.id_animal
+                           ORDER BY p.nom
+                       )
                    ) AS contacts_urgence
             FROM animal a
             LEFT JOIN race r ON r.id_race = a.id_race
             $where
-            ORDER BY $orderBy $direction NULLS LAST, a.nom ASC, a.id_animal ASC
+            ORDER BY ($orderBy IS NULL) ASC, $orderBy $direction, a.nom ASC, a.id_animal ASC
         ";
 
         $statement = $this->pdo->prepare($sql);
@@ -96,17 +104,25 @@ class AnimalModel extends AbstractEntityModel
             SELECT a.id_animal, a.nom, a.espece, a.poids, a.id_race,
                    r.nom AS race, r.poids_moyen,
                    (
-                       SELECT string_agg(DISTINCT p.nom, ', ' ORDER BY p.nom)
-                       FROM proprietaire_animal pa
-                       JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
-                       JOIN personne p ON p.id_personne = pr.id_personne
-                       WHERE pa.id_animal = a.id_animal
+                       SELECT group_concat(nom, ', ')
+                       FROM (
+                           SELECT DISTINCT p.nom AS nom
+                           FROM proprietaire_animal pa
+                           JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
+                           JOIN personne p ON p.id_personne = pr.id_personne
+                           WHERE pa.id_animal = a.id_animal
+                           ORDER BY p.nom
+                       )
                    ) AS proprietaires,
                    (
-                       SELECT string_agg(DISTINCT p.nom, ', ' ORDER BY p.nom)
-                       FROM contact_urgence cu
-                       JOIN personne p ON p.id_personne = cu.id_personne
-                       WHERE cu.id_animal = a.id_animal
+                       SELECT group_concat(nom, ', ')
+                       FROM (
+                           SELECT DISTINCT p.nom AS nom
+                           FROM contact_urgence cu
+                           JOIN personne p ON p.id_personne = cu.id_personne
+                           WHERE cu.id_animal = a.id_animal
+                           ORDER BY p.nom
+                       )
                    ) AS contacts_urgence
             FROM animal a
             LEFT JOIN race r ON r.id_race = a.id_race

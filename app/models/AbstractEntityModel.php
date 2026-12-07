@@ -63,15 +63,14 @@ abstract class AbstractEntityModel
         $placeholders = array_keys($values);
 
         $sql = sprintf(
-            'INSERT INTO %s (%s) VALUES (%s) RETURNING %s',
+            'INSERT INTO %s (%s) VALUES (%s)',
             static::TABLE,
             implode(', ', $columns),
-            implode(', ', $placeholders),
-            static::PRIMARY_KEY
+            implode(', ', $placeholders)
         );
         $statement = $this->pdo->prepare($sql);
         $statement->execute($values);
-        $id = (int) $statement->fetchColumn();
+        $id = (int) $this->pdo->lastInsertId();
 
         return $this->getById($id);
     }
