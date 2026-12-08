@@ -1,5 +1,5 @@
 <?php
-$currentPage = isset($currentPage) && is_string($currentPage) ? $currentPage : '';
+$activNav = isset($activNav) && is_string($activNav) ? $activNav : '';
 $sidebarRoles = is_array($authenticatedUser['roles'] ?? null) ? $authenticatedUser['roles'] : [];
 $isVeterinarian = in_array('Veterinaire', $sidebarRoles, true);
 ?>
@@ -15,9 +15,9 @@ $isVeterinarian = in_array('Veterinaire', $sidebarRoles, true);
     <p class="sidebar-label">Navigation</p>
     <nav aria-label="Navigation principale">
         <a
-            class="nav-link<?= $currentPage === 'animals' ? ' active' : '' ?>"
+            class="nav-link<?= $activNav === 'animals' ? ' active' : '' ?>"
             href="/animaux"
-            <?= $currentPage === 'animals' ? 'aria-current="page"' : '' ?>
+            <?= $activNav === 'animals' ? 'aria-current="page"' : '' ?>
         >
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 3.5c-1.6 0-2.7 2-3.1 3.5-2-.6-4.1.3-4.7 2.4-.5 1.7.4 3.1 1.6 4.1C4.5 15 5 17 6.7 18c1.6.9 3.4.4 5.3-.9 1.9 1.3 3.7 1.8 5.3.9 1.7-1 2.2-3 0.9-4.5 1.2-1 2.1-2.4 1.6-4.1-.6-2.1-2.7-3-4.7-2.4C14.7 5.5 13.6 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -28,9 +28,9 @@ $isVeterinarian = in_array('Veterinaire', $sidebarRoles, true);
         </a>
         <?php if ($isVeterinarian): ?>
             <a
-                class="nav-link<?= $currentPage === 'appointments' ? ' active' : '' ?>"
+                class="nav-link<?= $activNav === 'appointments' ? ' active' : '' ?>"
                 href="/veterinaire/rendezvous"
-                <?= $currentPage === 'appointments' ? 'aria-current="page"' : '' ?>
+                <?= $activNav === 'appointments' ? 'aria-current="page"' : '' ?>
             >
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <rect x="3.5" y="5" width="17" height="15.5" rx="2" stroke="currentColor" stroke-width="1.7"/>
