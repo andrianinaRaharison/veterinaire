@@ -8,6 +8,7 @@ use app\controllers\PersonneController;
 use app\controllers\ProprietaireAnimalController;
 use app\controllers\ProprietaireController;
 use app\controllers\RaceController;
+use app\controllers\ReceptionnisteController;
 use app\controllers\RendezvousController;
 use app\middlewares\AuthenticationMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -41,6 +42,14 @@ $router->group('', function(Router $router) use ($app) {
 	}, [
 		AuthenticationMiddleware::class,
 		new RoleMiddleware($app, ['Veterinaire']),
+	]);
+
+	$router->group('/receptionniste', function(Router $router) {
+		$router->get('/inscription', [ ReceptionnisteController::class, 'index' ]);
+		$router->post('/inscription', [ ReceptionnisteController::class, 'store' ]);
+	}, [
+		AuthenticationMiddleware::class,
+		new RoleMiddleware($app, ['Receptionniste']),
 	]);
 
 	$router->group('/api', function(Router $router) {
