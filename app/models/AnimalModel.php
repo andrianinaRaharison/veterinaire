@@ -15,6 +15,36 @@ class AnimalModel extends AbstractEntityModel
     /** @return array<int, array<string, mixed>> */
     public function getAll(array $filters = []): array
     {
+        return $this->fetchAnimals($filters);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function getPaginated(array $filters, int $limit, int $offset): array
+    {
+        if ($limit <= 0 || $offset < 0) {
+            throw new InvalidArgumentException('Paramètres de pagination invalides.');
+        }
+
+        return $this->fetchAnimals($filters, $limit, $offset);
+    }
+
+    public function countAll(array $filters = []): int
+    {
+        [$where, $params] = $this->buildFilter($filters);
+        $statement = $this->pdo->prepare("
+            SELECT COUNT(*)
+            FROM animal a
+            LEFT JOIN race r ON r.id_race = a.id_race
+            $where
+        ");
+        $statement->execute($params);
+
+        return (int) $statement->fetchColumn();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function fetchAnimals(array $filters, ?int $limit = null, int $offset = 0): array
+    {
         $sortColumns = [
             'nom' => 'a.nom',
             'espece' => 'a.espece',
@@ -27,38 +57,7 @@ class AnimalModel extends AbstractEntityModel
         $sortKey = isset($filters['sort']) && is_string($filters['sort']) ? $filters['sort'] : 'nom';
         $orderBy = $sortColumns[$sortKey] ?? $sortColumns['nom'];
         $direction = isset($filters['dir']) && strtolower((string) $filters['dir']) === 'desc' ? 'DESC' : 'ASC';
-        $search = isset($filters['q']) && is_string($filters['q']) ? trim($filters['q']) : '';
-        $where = '';
-        $params = [];
-
-        if ($search !== '') {
-            $where = "
-                WHERE a.nom LIKE :q_nom COLLATE NOCASE
-                   OR a.espece LIKE :q_espece COLLATE NOCASE
-                   OR r.nom LIKE :q_race COLLATE NOCASE
-                   OR EXISTS (
-                       SELECT 1
-                       FROM proprietaire_animal pa
-                       JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
-                       JOIN personne p ON p.id_personne = pr.id_personne
-                       WHERE pa.id_animal = a.id_animal AND p.nom LIKE :q_proprietaire COLLATE NOCASE
-                   )
-                   OR EXISTS (
-                       SELECT 1
-                       FROM contact_urgence cu
-                       JOIN personne p ON p.id_personne = cu.id_personne
-                       WHERE cu.id_animal = a.id_animal AND p.nom LIKE :q_contact COLLATE NOCASE
-                   )
-            ";
-            $pattern = '%' . $search . '%';
-            $params = [
-                ':q_nom' => $pattern,
-                ':q_espece' => $pattern,
-                ':q_race' => $pattern,
-                ':q_proprietaire' => $pattern,
-                ':q_contact' => $pattern,
-            ];
-        }
+        [$where, $params] = $this->buildFilter($filters);
 
         $sql = "
             SELECT a.id_animal, a.nom, a.espece, a.poids, a.id_race,
@@ -90,10 +89,63 @@ class AnimalModel extends AbstractEntityModel
             ORDER BY ($orderBy IS NULL) ASC, $orderBy $direction, a.nom ASC, a.id_animal ASC
         ";
 
+        if ($limit !== null) {
+            $sql .= ' LIMIT :limit OFFSET :offset';
+            $params[':limit'] = $limit;
+            $params[':offset'] = $offset;
+        }
+
         $statement = $this->pdo->prepare($sql);
-        $statement->execute($params);
+        if ($limit !== null) {
+            foreach ($params as $placeholder => $value) {
+                $statement->bindValue($placeholder, $value, PDO::PARAM_STR);
+            }
+            $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+            $statement->execute();
+        } else {
+            $statement->execute($params);
+        }
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array{0: string, 1: array<string, string>} */
+    private function buildFilter(array $filters): array
+    {
+        $search = isset($filters['q']) && is_string($filters['q']) ? trim($filters['q']) : '';
+        if ($search === '') {
+            return ['', []];
+        }
+
+        $where = "
+            WHERE a.nom LIKE :q_nom COLLATE NOCASE
+               OR a.espece LIKE :q_espece COLLATE NOCASE
+               OR r.nom LIKE :q_race COLLATE NOCASE
+               OR EXISTS (
+                   SELECT 1
+                   FROM proprietaire_animal pa
+                   JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
+                   JOIN personne p ON p.id_personne = pr.id_personne
+                   WHERE pa.id_animal = a.id_animal AND p.nom LIKE :q_proprietaire COLLATE NOCASE
+               )
+               OR EXISTS (
+                   SELECT 1
+                   FROM contact_urgence cu
+                   JOIN personne p ON p.id_personne = cu.id_personne
+                   WHERE cu.id_animal = a.id_animal AND p.nom LIKE :q_contact COLLATE NOCASE
+               )
+        ";
+        $pattern = '%' . $search . '%';
+        $params = [
+            ':q_nom' => $pattern,
+            ':q_espece' => $pattern,
+            ':q_race' => $pattern,
+            ':q_proprietaire' => $pattern,
+            ':q_contact' => $pattern,
+        ];
+
+        return [$where, $params];
     }
 
     /** @return array<string, mixed>|null */

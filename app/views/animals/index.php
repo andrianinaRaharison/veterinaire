@@ -25,10 +25,23 @@
             'dir' => $nextDirection,
         ]);
     };
+    $pagination = $pagination ?? ['currentPage' => 1, 'totalPages' => 1, 'totalItems' => count($animals ?? []), 'perPage' => 10];
+    $currentPage = (int) $pagination['currentPage'];
+    $totalPages = (int) $pagination['totalPages'];
+    $totalItems = (int) $pagination['totalItems'];
+    $perPage = (int) $pagination['perPage'];
+    $pageUrl = static function (int $page) use ($searchTerm, $sort, $direction): string {
+        return '?' . http_build_query([
+            'q' => $searchTerm,
+            'sort' => $sort,
+            'dir' => $direction,
+            'page' => $page,
+        ]);
+    };
     ?>
     <div class="app-shell">
         <?php
-        $currentPage = 'animals';
+        $activeNav = 'animals';
         require __DIR__ . '/../partials/sidebar.php';
         ?>
 
@@ -109,7 +122,26 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="result-count"><?= count($animals) ?> anim<?= count($animals) > 1 ? 'aux' : 'al' ?> enregistré<?= count($animals) > 1 ? 's' : '' ?></p>
+                <p class="result-count"><?= $totalItems ?> anim<?= $totalItems > 1 ? 'aux' : 'al' ?> enregistré<?= $totalItems > 1 ? 's' : '' ?></p>
+                <?php if ($totalPages > 1): ?>
+                    <nav class="pagination" aria-label="Pagination des animaux">
+                        <?php if ($currentPage > 1): ?>
+                            <a href="<?= htmlspecialchars($pageUrl((int)$currentPage - 1), ENT_QUOTES, 'UTF-8') ?>" rel="prev">Précédent</a>
+                        <?php else: ?>
+                            <span class="pagination-disabled" aria-disabled="true">Précédent</span>
+                        <?php endif; ?>
+                        <span class="pagination-status">Page <?= $currentPage ?> sur <?= $totalPages ?></span>
+                        <?php if ($currentPage < $totalPages): ?>
+                            <a href="<?= htmlspecialchars($pageUrl((int)$currentPage + 1), ENT_QUOTES, 'UTF-8') ?>" rel="next">Suivant</a>
+                        <?php else: ?>
+                            <span class="pagination-disabled" aria-disabled="true">Suivant</span>
+                        <?php endif; ?>
+                    </nav>
+                <?php endif; ?>
+                <p class="pagination-summary">
+                    Affichage de <?= (($currentPage - 1) * $perPage) + 1 ?> à <?= (($currentPage - 1) * $perPage) + count($animals) ?>
+                    sur <?= $totalItems ?> animal<?= $totalItems > 1 ? 'aux' : '' ?>.
+                </p>
             <?php endif; ?>
         </main>
     </div>
