@@ -5,6 +5,7 @@ namespace app\middlewares;
 
 use app\utils\AuthSession;
 use flight\Engine;
+use RuntimeException;
 
 class AuthenticationMiddleware
 {
@@ -21,7 +22,9 @@ class AuthenticationMiddleware
 
 		$user = AuthSession::currentUser();
 		if ($user === null) {
-			$this->app->halt(401, 'Unauthorized');
+			$this->app->error(new RuntimeException('Authentification requise pour accéder à cette ressource.', 401));
+			$this->app->halt(401, $this->app->response()->getBody());
+			return;
 		}
 
 		$this->app->set('auth.user', $user);
