@@ -33,3 +33,5 @@ rendez-vous 3.2: A faire
 - dans  partials/sidebar.php enlevé la section <?php if ($isVeterinarian): ?> Pour éviter les erreurs futurs et sécurité.On va tout de suite dirigé les vétérinaire vers veterinaire/index.php
 - dans veterinaire/index.php, ajouter un formulaire pour filtrer les rendez-vous par date.
 
+
+

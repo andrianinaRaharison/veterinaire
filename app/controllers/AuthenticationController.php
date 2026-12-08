@@ -21,8 +21,9 @@ class AuthenticationController
 	public function pageLogin(): void
 	{
 		try {
-			if (AuthSession::currentUser() !== null) {
-				$this->app->redirect('/animaux');
+			$user = AuthSession::currentUser();
+			if ($user !== null) {
+				$this->redirectAuthenticatedUser($user);
 				return;
 			}
 
@@ -57,11 +58,18 @@ class AuthenticationController
 			}
 
 			AuthSession::authenticate($user);
-			$this->app->redirect('/animaux');
+			$this->redirectAuthenticatedUser($user);
 		} catch (Throwable $e) {
 			error_log('AuthenticationController login error: ' . $e->getMessage());
 			$this->app->halt(500, 'Impossible de traiter la connexion.');
 		}
+	}
+
+	protected function redirectAuthenticatedUser(array $user): void
+	{
+		$roles = is_array($user['roles'] ?? null) ? $user['roles'] : [];
+		$path = in_array('admin', $roles, true) ? '/admin/rendezvous' : '/animaux';
+		$this->app->redirect($path);
 	}
 
 	public function logout(): void

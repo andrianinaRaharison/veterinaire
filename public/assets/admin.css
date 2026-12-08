@@ -1,0 +1,126 @@
+.admin-page {
+    width: min(1400px, 100%);
+}
+
+.admin-status-form {
+    display: grid;
+    min-width: 135px;
+    flex: 1;
+    gap: 7px;
+}
+
+.admin-rendezvous-controls {
+    display: flex;
+    min-width: 300px;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.admin-delete-form {
+    margin: 0;
+}
+
+.admin-status-form select,
+.admin-status-form button,
+.admin-delete-form button,
+.admin-employee-form input,
+.admin-employee-form select,
+.admin-employee-form button,
+.admin-employee-actions button {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cbd9d3;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.admin-status-form button,
+.admin-delete-form button,
+.admin-employee-form button,
+.admin-employee-actions button {
+    border: 0;
+    background: #176f5d;
+    color: #fff;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.admin-status-form button:hover,
+.admin-delete-form button:hover,
+.admin-employee-form button:hover,
+.admin-employee-actions button:hover {
+    background: #125948;
+}
+
+.admin-employee-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+    gap: 14px;
+}
+
+.admin-employee-form label {
+    display: grid;
+    gap: 6px;
+    color: #405660;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.admin-employee-form input,
+.admin-employee-form select {
+    min-width: 0;
+    width: 100%;
+    background: #fff;
+    color: #172b3a;
+}
+
+.admin-employee-actions {
+    min-width: 220px;
+}
+
+.admin-employee-actions details {
+    margin-bottom: 10px;
+}
+
+.admin-employee-actions summary {
+    color: #176f5d;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.admin-update-form {
+    min-width: 240px;
+    margin-top: 12px;
+}
+
+.admin-employee-actions form:not(.admin-employee-form) {
+    margin-top: 8px;
+}
+
+.admin-employee-actions .danger-button {
+    background: #a63d35;
+}
+
+.admin-delete-form .danger-button {
+    background: #a63d35;
+}
+
+.admin-delete-form .danger-button:hover {
+    background: #852f29;
+}
+
+.admin-employee-actions .danger-button:hover {
+    background: #852f29;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

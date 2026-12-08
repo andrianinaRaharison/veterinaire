@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AdminController;
 use app\controllers\AnimalController;
 use app\controllers\AuthenticationController;
 use app\controllers\ContactUrgenceController;
@@ -50,6 +51,19 @@ $router->group('', function(Router $router) use ($app) {
 	}, [
 		AuthenticationMiddleware::class,
 		new RoleMiddleware($app, ['Receptionniste']),
+	]);
+	$router->group('/admin', function(Router $router) {
+		$router->get('/rendezvous', [ AdminController::class, 'rendezvous' ]);
+		$router->get('/statut', [ AdminController::class, 'statuts' ]);
+		$router->post('/rendezvous/update_statut', [ AdminController::class, 'updateStatut' ]);
+		$router->post('/rendezvous/delete', [ AdminController::class, 'deleteRendezvous' ]);
+		$router->get('/employes', [ AdminController::class, 'employes' ]);
+		$router->post('/employes/add', [ AdminController::class, 'addEmploye' ]);
+		$router->post('/employes/update', [ AdminController::class, 'updateEmploye' ]);
+		$router->post('/employes/delete', [ AdminController::class, 'deleteEmploye' ]);
+	}, [
+		AuthenticationMiddleware::class,
+		new RoleMiddleware($app, ['admin']),
 	]);
 
 	$router->group('/api', function(Router $router) {
