@@ -70,4 +70,51 @@ class AuthSession
 		$user['id_personne'] = $personId;
 		$_SESSION['auth']['user'] = $user;
 	}
+
+	public static function logout(): void
+	{
+		self::start();
+		$_SESSION = [];
+
+		if (ini_get('session.use_cookies')) {
+			$cookie = session_get_cookie_params();
+			if (!setcookie(
+				session_name(),
+				'',
+				time() - 42000,
+				$cookie['path'],
+				$cookie['domain'],
+				$cookie['secure'],
+				$cookie['httponly']
+			)) {
+				throw new RuntimeException('Impossible de supprimer le cookie de session.');
+			}
+		}
+
+		if (!session_destroy()) {
+			throw new RuntimeException('Impossible de détruire la session.');
+		}
+	}
+
+	public static function csrfToken(): string
+	{
+		self::start();
+
+		if (!isset($_SESSION['auth']['csrf_token']) || !is_string($_SESSION['auth']['csrf_token'])) {
+			$_SESSION['auth']['csrf_token'] = bin2hex(random_bytes(32));
+		}
+
+		return $_SESSION['auth']['csrf_token'];
+	}
+
+	public static function hasValidCsrfToken($token): bool
+	{
+		self::start();
+
+		$expected = $_SESSION['auth']['csrf_token'] ?? null;
+
+		return is_string($token)
+			&& is_string($expected)
+			&& hash_equals($expected, $token);
+	}
 }

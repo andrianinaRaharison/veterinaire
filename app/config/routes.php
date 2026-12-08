@@ -8,6 +8,9 @@ use app\controllers\PersonneController;
 use app\controllers\ProprietaireAnimalController;
 use app\controllers\ProprietaireController;
 use app\controllers\RaceController;
+use app\controllers\RendezvousController;
+use app\middlewares\AuthenticationMiddleware;
+use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\controllers\VeterinaireController;
 use flight\Engine;
@@ -26,6 +29,18 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/animaux/@id:[0-9]+', [ AnimalController::class, 'pageShow' ]);
 	$router->get('/connexion', [ AuthenticationController::class, 'pageLogin' ]);
 	$router->post('/connexion', [ AuthenticationController::class, 'login' ]);
+	$router->post('/deconnexion', [ AuthenticationController::class, 'logout' ]);
+
+	$router->group('/veterinaire', function(Router $router) {
+		$router->get('/rendezvous', [ RendezvousController::class, 'index' ]);
+		$router->post('/rendezvous/add', [ RendezvousController::class, 'add' ]);
+		$router->post('/rendezvous/update', [ RendezvousController::class, 'update' ]);
+		$router->post('/rendezvous/delete', [ RendezvousController::class, 'delete' ]);
+		$router->post('/rendezvous/migrer', [ RendezvousController::class, 'migrer' ]);
+	}, [
+		AuthenticationMiddleware::class,
+		new RoleMiddleware($app, ['Veterinaire']),
+	]);
 
 	$router->group('/api', function(Router $router) {
 		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);

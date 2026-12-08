@@ -64,6 +64,22 @@ class AuthenticationController
 		}
 	}
 
+	public function logout(): void
+	{
+		try {
+			if (!AuthSession::hasValidCsrfToken($_POST['csrf_token'] ?? null)) {
+				$this->app->halt(403, 'Requête de déconnexion invalide.');
+				return;
+			}
+
+			AuthSession::logout();
+			$this->app->redirect('/animaux');
+		} catch (Throwable $e) {
+			error_log('AuthenticationController logout error: ' . $e->getMessage());
+			$this->app->halt(500, 'Impossible de terminer la session.');
+		}
+	}
+
 	protected function renderLogin(string $error = '', string $email = '', int $status = 200): void
 	{
 		$this->app->response()->status($status);

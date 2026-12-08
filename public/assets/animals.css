@@ -151,6 +151,16 @@ body {
     margin: 0;
 }
 
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-header-actions form {
+    margin: 0;
+}
+
 .role-badge,
 .login-link {
     color: #176f5d;
@@ -171,6 +181,27 @@ body {
 
 .login-link:hover {
     text-decoration: underline;
+}
+
+.logout-button {
+    padding: 7px 11px;
+    border: 1px solid #cfe5db;
+    border-radius: 999px;
+    background: #fff;
+    color: #176f5d;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #e8f4ef;
+}
+
+.logout-button:focus-visible {
+    outline: 2px solid #176f5d;
+    outline-offset: 2px;
 }
 
 .back-link {
@@ -418,6 +449,108 @@ tbody tr:hover {
     color: #60717b;
 }
 
+.appointment-card {
+    margin-bottom: 30px;
+    padding: 24px;
+    border: 1px solid #dfe9e5;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 14px 40px rgb(23 43 58 / 6%);
+}
+
+.appointment-card h2,
+.appointments-section h2 {
+    margin: 0 0 18px;
+    font-size: 1.25rem;
+}
+
+.appointment-add-form,
+.appointment-update-form,
+.appointment-transfer-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+}
+
+.appointment-form label {
+    display: grid;
+    flex: 1 1 180px;
+    gap: 6px;
+    color: #405660;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.appointment-form input,
+.appointment-form select {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd9d3;
+    border-radius: 8px;
+    color: #172b3a;
+    font: inherit;
+}
+
+.appointment-form button {
+    min-height: 40px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #176f5d;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+}
+
+.appointment-form button:hover {
+    background: #125948;
+}
+
+.appointment-notice {
+    margin: 0 0 22px;
+    padding: 12px 16px;
+    border: 1px solid #cfe5db;
+    border-radius: 9px;
+    background: #e8f4ef;
+    color: #176f5d;
+}
+
+.appointment-notice.is-error {
+    border-color: #f1c8c4;
+    background: #fff4f2;
+    color: #9e332b;
+}
+
+.appointments-section {
+    min-width: 0;
+}
+
+.appointments-table td {
+    vertical-align: top;
+    white-space: normal;
+}
+
+.appointment-actions {
+    min-width: 280px;
+}
+
+.appointment-actions form + form {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #edf2ef;
+}
+
+.appointment-delete-form .danger-button {
+    background: #a63d35;
+}
+
+.appointment-delete-form .danger-button:hover {
+    background: #852f29;
+}
+
 @media (max-width: 640px) {
     .app-shell {
         display: block;
@@ -447,6 +580,15 @@ tbody tr:hover {
 
     .details-card {
         padding: 20px 16px;
+    }
+
+    .appointment-card {
+        padding: 20px 16px;
+    }
+
+    .appointment-form label,
+    .appointment-form button {
+        flex-basis: 100%;
     }
 
     .details-card-header {

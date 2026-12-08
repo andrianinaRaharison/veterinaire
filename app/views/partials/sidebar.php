@@ -1,5 +1,7 @@
 <?php
 $currentPage = isset($currentPage) && is_string($currentPage) ? $currentPage : '';
+$sidebarRoles = is_array($authenticatedUser['roles'] ?? null) ? $authenticatedUser['roles'] : [];
+$isVeterinarian = in_array('Veterinaire', $sidebarRoles, true);
 ?>
 <aside class="sidebar">
     <a class="brand" href="/animaux" aria-label="Clinique vétérinaire, liste des animaux">
@@ -24,6 +26,19 @@ $currentPage = isset($currentPage) && is_string($currentPage) ? $currentPage : '
             </svg>
             <span>Animaux</span>
         </a>
+        <?php if ($isVeterinarian): ?>
+            <a
+                class="nav-link<?= $currentPage === 'appointments' ? ' active' : '' ?>"
+                href="/veterinaire/rendezvous"
+                <?= $currentPage === 'appointments' ? 'aria-current="page"' : '' ?>
+            >
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="3.5" y="5" width="17" height="15.5" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2M14 13h2M8 16h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <span>Rendez-vous</span>
+            </a>
+        <?php endif; ?>
     </nav>
 
     <div class="sidebar-footer">

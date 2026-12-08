@@ -29,6 +29,7 @@ class AnimalController extends AbstractEntityController
                 'animals' => $this->model->getAll($filters),
                 'filters' => $filters,
                 'authenticatedUser' => $authenticatedUser,
+                'csrfToken' => $authenticatedUser !== null ? AuthSession::csrfToken() : null,
             ]);
         } catch (Throwable $e) {
             error_log('AnimalController pageIndex error: ' . $e->getMessage());

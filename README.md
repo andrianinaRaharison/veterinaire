@@ -24,11 +24,15 @@ formulaire, POST pour se connecter). Les mots de passe sont vérifiés avec
 Pour les données de démonstration, le compte `veterinarian@veto.mg` utilise le
 mot de passe `password`.
 
+L'espace vétérinaire `/veterinaire/rendezvous` est réservé aux comptes
+authentifiés ayant le rôle `Veterinaire`. Il permet de consulter, ajouter,
+modifier, supprimer et réattribuer les rendez-vous.
+
 ## Middlewares
 
-Flight applique `SecurityHeadersMiddleware` à toutes les routes. Les
-middlewares d'authentification et de rôle sont disponibles, mais ne sont pas
-encore attachés aux routes :
+Flight applique `SecurityHeadersMiddleware` à toutes les routes.
+`AuthenticationMiddleware` et `RoleMiddleware` protègent le groupe
+`/veterinaire`; l'authentification est exécutée avant la vérification du rôle.
 
 - `AuthenticationMiddleware` lit l'utilisateur dans
   `$_SESSION['auth']['user']`, exige un `id_personne` positif et le rend
@@ -39,8 +43,6 @@ encore attachés aux routes :
 
 La session doit contenir l'identifiant et la liste des rôles de l'utilisateur,
 par exemple `['id_personne' => 1, 'roles' => ['admin']]`.
-`AuthenticationMiddleware` devra précéder `RoleMiddleware` lorsqu'une route
-devra être protégée.
 
 ## Base de données
 
@@ -50,6 +52,7 @@ Pour initialiser une nouvelle base, exécutez à la racine du projet :
 ```bash
 sqlite3 database/veterinaire.sqlite < database/schema.sql
 sqlite3 database/veterinaire.sqlite < database/data.sql
+sqlite3 database/veterinaire.sqlite < database/rendezvous.sql
 ```
 
 Pour une base existante créée avant l'ajout du lien personne-rôle, appliquez
@@ -61,5 +64,11 @@ sqlite3 database/veterinaire.sqlite < database/migrations/20261208_add_personne_
 
 Cette migration attribue le rôle `Veterinaire` aux personnes présentes dans la
 table `veterinaire` et `Visiteur` aux autres comptes existants.
+Pour ajouter les rendez-vous à une base qui n'a pas encore cette table, exécutez
+`database/rendezvous.sql`. Si elle contient déjà l'ancienne table `rendezvous`
+avec une colonne texte `statut`, appliquez une fois la migration
+`database/migrations/20261208_normalize_rendezvous_status.sql`, puis exécutez
+`database/rendezvous.sql`. La migration conserve les rendez-vous existants;
+le script d'initialisation ajoute les données de démonstration sans doublons.
 Le schéma et les données de démonstration sont conservés dans `database/`.
 L'extension PHP `pdo_sqlite` est requise.

@@ -37,7 +37,13 @@
                 <div class="page-header-topline">
                     <p class="eyebrow">Clinique vétérinaire</p>
                     <?php if ($authenticatedRole !== null): ?>
-                        <span class="role-badge">Rôle : <?= htmlspecialchars($authenticatedRole, ENT_QUOTES, 'UTF-8') ?></span>
+                        <div class="page-header-actions">
+                            <span class="role-badge">Rôle : <?= htmlspecialchars($authenticatedRole, ENT_QUOTES, 'UTF-8') ?></span>
+                            <form method="post" action="/deconnexion">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <button class="logout-button" type="submit">Se déconnecter</button>
+                            </form>
+                        </div>
                     <?php else: ?>
                         <a class="login-link" href="/connexion">Se connecter</a>
                     <?php endif; ?>
