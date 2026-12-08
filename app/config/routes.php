@@ -33,6 +33,7 @@ $router->group('', function(Router $router) use ($app) {
 
 	$router->group('/veterinaire', function(Router $router) {
 		$router->get('/rendezvous', [ RendezvousController::class, 'index' ]);
+		$router->post('/rendezvous', [ RendezvousController::class, 'index' ]);
 		$router->post('/rendezvous/add', [ RendezvousController::class, 'add' ]);
 		$router->post('/rendezvous/update', [ RendezvousController::class, 'update' ]);
 		$router->post('/rendezvous/delete', [ RendezvousController::class, 'delete' ]);

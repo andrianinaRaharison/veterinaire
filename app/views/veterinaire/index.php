@@ -1,3 +1,20 @@
+<?php
+    // session_start();
+
+
+    if(!isset($_SESSION['affichage']) && !isset($_SESSION ['id_a_afficher'])){
+        $_SESSION['affichage'] = false;
+        $_SESSION['id_a_afficher'] = null;
+    }
+
+    if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['affichage'])) {
+        $_SESSION['affichage'] = !$_SESSION['affichage'];
+        $_SESSION['id_a_afficher'] = (int) $_POST['affichage'];
+    }
+
+    $affichage = $_SESSION['affichage'];
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,7 +23,9 @@
     <title><?= htmlspecialchars($title ?? 'Mes rendez-vous', ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/assets/animals.css">
 </head>
+
 <body>
+    
     <div class="app-shell">
         <?php
         $currentPage = 'appointments';
@@ -110,53 +129,65 @@
                                         <td><?= htmlspecialchars((new DateTimeImmutable($appointment['date_heure']))->format('d/m/Y à H:i'), ENT_QUOTES, 'UTF-8') ?></td>
                                         <td><?= htmlspecialchars((string) $appointment['statut'], ENT_QUOTES, 'UTF-8') ?></td>
                                         <td class="appointment-actions">
-                                            <form class="appointment-form appointment-update-form" method="post" action="/veterinaire/rendezvous/update">
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                                <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
-                                                <label>
-                                                    Modifier la date et l’heure
-                                                    <input type="datetime-local" name="date_heure" value="<?= htmlspecialchars($localDateTime, ENT_QUOTES, 'UTF-8') ?>" required>
-                                                </label>
-                                                <label>
-                                                    Modifier le statut
-                                                    <select name="id_statut" required>
-                                                        <?php foreach ($statuts as $statut): ?>
-                                                            <option
-                                                                value="<?= (int) $statut['id_statut'] ?>"
-                                                                <?= (int) $statut['id_statut'] === (int) $appointment['id_statut'] ? 'selected' : '' ?>
-                                                            >
-                                                                <?= htmlspecialchars((string) $statut['nom_statut'], ENT_QUOTES, 'UTF-8') ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                </label>
-                                                <button type="submit">Enregistrer</button>
-                                            </form>
 
-                                            <form class="appointment-form appointment-transfer-form" method="post" action="/veterinaire/rendezvous/migrer">
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                                <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
-                                                <label>
-                                                    Réattribuer à
-                                                    <select name="nouveau_id_veterinaire" required>
-                                                        <?php foreach ($veterinaires as $veterinaire): ?>
-                                                            <option
-                                                                value="<?= (int) $veterinaire['id_veterinaire'] ?>"
-                                                                <?= (int) $veterinaire['id_veterinaire'] === (int) $currentVeterinaireId ? 'selected' : '' ?>
-                                                            >
-                                                                <?= htmlspecialchars((string) $veterinaire['nom'], ENT_QUOTES, 'UTF-8') ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                </label>
-                                                <button type="submit">Réattribuer</button>
-                                            </form>
+                                                <form method="post" action="/veterinaire/rendezvous">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                                    <button class="toggle-forms-button" type="submit" aria-expanded="false" name="affichage" value="<?= (int) $appointment['id_rendezvous'] ?>">
+                                                        Afficher
+                                                    </button>
+                                                </form>
 
-                                            <form class="appointment-form appointment-delete-form" method="post" action="/veterinaire/rendezvous/delete">
-                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                                <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
-                                                <button class="danger-button" type="submit">Supprimer</button>
-                                            </form>
+                                            <?php if ($affichage){
+                                                if(isset($_SESSION['id_a_afficher']) && (int) $_SESSION['id_a_afficher'] === (int) $appointment['id_rendezvous']){ ?>
+
+                                                <form class="appointment-form appointment-update-form" method="post" action="/veterinaire/rendezvous/update">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
+                                                    <label>
+                                                        Modifier la date et l’heure
+                                                        <input type="datetime-local" name="date_heure" value="<?= htmlspecialchars($localDateTime, ENT_QUOTES, 'UTF-8') ?>" required>
+                                                    </label>
+                                                    <label>
+                                                        Modifier le statut
+                                                        <select name="id_statut" required>
+                                                            <?php foreach ($statuts as $statut): ?>
+                                                                <option
+                                                                    value="<?= (int) $statut['id_statut'] ?>"
+                                                                    <?= (int) $statut['id_statut'] === (int) $appointment['id_statut'] ? 'selected' : '' ?>
+                                                                >
+                                                                    <?= htmlspecialchars((string) $statut['nom_statut'], ENT_QUOTES, 'UTF-8') ?>
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                    </label>
+                                                    <button type="submit">Enregistrer</button>
+                                                </form>
+
+                                                <form class="appointment-form appointment-transfer-form" method="post" action="/veterinaire/rendezvous/migrer">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
+                                                    <label>
+                                                        Réattribuer à
+                                                        <select name="nouveau_id_veterinaire" required>
+                                                            <?php foreach ($veterinaires as $veterinaire): ?>
+                                                                <option
+                                                                    value="<?= (int) $veterinaire['id_veterinaire'] ?>"
+                                                                    <?= (int) $veterinaire['id_veterinaire'] === (int) $currentVeterinaireId ? 'selected' : '' ?>
+                                                                >
+                                                                    <?= htmlspecialchars((string) $veterinaire['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                    </label>
+                                                    <button type="submit">Réattribuer</button>
+                                                </form>
+
+                                                <form class="appointment-form appointment-delete-form" method="post" action="/veterinaire/rendezvous/delete">
+                                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                                    <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
+                                                    <button class="danger-button" type="submit">Supprimer</button>
+                                                </form>
+                                            <?php }}?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

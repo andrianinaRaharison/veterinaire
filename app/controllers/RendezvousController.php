@@ -28,6 +28,14 @@ class RendezvousController
 	public function index(): void
 	{
 		try {
+			if (
+				($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+				&& !AuthSession::hasValidCsrfToken($_POST['csrf_token'] ?? null)
+			) {
+				$this->app->halt(403, 'Requête invalide.');
+				return;
+			}
+
 			$idVeterinaire = $this->getCurrentVeterinaireId();
 			if ($idVeterinaire === null) {
 				return;
