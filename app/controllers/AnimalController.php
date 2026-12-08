@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\AnimalModel;
 use app\utils\AuthSession;
 use flight\Engine;
+use RuntimeException;
 use Throwable;
 
 class AnimalController extends AbstractEntityController
@@ -45,13 +46,8 @@ class AnimalController extends AbstractEntityController
                 'csrfToken' => $authenticatedUser !== null ? AuthSession::csrfToken() : null,
             ]);
         } catch (Throwable $e) {
-        error_log(sprintf(
-        'AnimalController pageIndex error: %s in %s:%d',
-        $e->getMessage(),
-        $e->getFile(),
-        $e->getLine()
-    ));
-    $this->app->halt(500, 'Impossible de charger la liste des animaux.');
+            $this->app->error($e);
+            return;
         }
     }
 
@@ -59,20 +55,19 @@ class AnimalController extends AbstractEntityController
     {
         $id = (int) $id;
         if ($id <= 0) {
-            $this->app->halt(404, 'Animal introuvable.');
+            $this->app->error(new RuntimeException('Animal introuvable.', 404));
             return;
         }
 
         try {
             $animal = $this->model->getById($id);
         } catch (Throwable $e) {
-            error_log('AnimalController pageShow error: ' . $e->getMessage());
-            $this->app->halt(500, 'Impossible de charger les détails de l’animal.');
+            $this->app->error($e);
             return;
         }
 
         if ($animal === null) {
-            $this->app->halt(404, 'Animal introuvable.');
+            $this->app->error(new RuntimeException('Animal introuvable.', 404));
             return;
         }
 

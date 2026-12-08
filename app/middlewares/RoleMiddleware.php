@@ -5,6 +5,7 @@ namespace app\middlewares;
 
 use flight\Engine;
 use InvalidArgumentException;
+use RuntimeException;
 
 class RoleMiddleware
 {
@@ -32,7 +33,8 @@ class RoleMiddleware
 		$user = $this->app->get('auth.user');
 
 		if (!is_array($user) || empty($user['id_personne'])) {
-			$this->app->halt(401, 'Unauthorized');
+			$this->haltWithError(401, 'Authentification requise pour accéder à cette ressource.');
+			return;
 		}
 
 		$userRoles = $user['roles'] ?? [];
@@ -46,6 +48,12 @@ class RoleMiddleware
 			}
 		}
 
-		$this->app->halt(403, 'Forbidden');
+		$this->haltWithError(403, 'Vous n’avez pas les droits nécessaires pour accéder à cette page.');
+	}
+
+	private function haltWithError(int $status, string $message): void
+	{
+		$this->app->error(new RuntimeException($message, $status));
+		$this->app->halt($status, $this->app->response()->getBody());
 	}
 }

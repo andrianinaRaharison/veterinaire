@@ -8,6 +8,7 @@ use app\models\VeterinaireModel;
 use app\utils\AuthSession;
 use flight\Engine;
 use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 class RendezvousController
@@ -152,13 +153,13 @@ class RendezvousController
 			: false;
 
 		if ($idPersonne === false || $idPersonne < 1) {
-			$this->app->halt(401, 'Unauthorized');
+			$this->app->error(new RuntimeException('Authentification requise pour accéder à cette ressource.', 401));
 			return null;
 		}
 
 		$idVeterinaire = $this->veterinaireModel->getIdByPersonne($idPersonne);
 		if ($idVeterinaire === null) {
-			$this->app->halt(403, 'Aucun profil vétérinaire n’est associé à ce compte.');
+			$this->app->error(new RuntimeException('Aucun profil vétérinaire n’est associé à ce compte.', 403));
 			return null;
 		}
 
