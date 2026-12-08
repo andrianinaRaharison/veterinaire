@@ -9,7 +9,7 @@
 <body>
     <div class="app-shell">
         <?php
-        $currentPage = 'animals';
+        $activeNav = '';
         require __DIR__ . '/../partials/sidebar.php';
         ?>
 

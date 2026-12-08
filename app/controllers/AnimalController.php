@@ -71,9 +71,11 @@ class AnimalController extends AbstractEntityController
             return;
         }
 
+        $authenticatedUser = AuthSession::currentUser();
         $this->app->render('animals/show', [
             'title' => 'Détails de ' . $animal['nom'],
             'animal' => $animal,
+            'authenticatedUser' => $authenticatedUser,
         ]);
     }
 }
