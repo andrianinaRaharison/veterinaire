@@ -1,0 +1,75 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\PersonneModel;
+use app\utils\AuthSession;
+use flight\Engine;
+use Throwable;
+
+class AuthenticationController
+{
+	protected Engine $app;
+	protected PersonneModel $personneModel;
+
+	public function __construct(Engine $app)
+	{
+		$this->app = $app;
+		$this->personneModel = new PersonneModel($app->db());
+	}
+
+	public function pageLogin(): void
+	{
+		try {
+			if (AuthSession::currentUser() !== null) {
+				$this->app->redirect('/animaux');
+				return;
+			}
+
+			$this->renderLogin();
+		} catch (Throwable $e) {
+			error_log('AuthenticationController pageLogin error: ' . $e->getMessage());
+			$this->app->halt(500, 'Impossible de charger la page de connexion.');
+		}
+	}
+
+	public function login(): void
+	{
+		$email = $_POST['email'] ?? '';
+		$password = $_POST['password'] ?? '';
+
+		if (!is_string($email) || !is_string($password)) {
+			$this->renderLogin('Veuillez saisir une adresse e-mail et un mot de passe.', '', 422);
+			return;
+		}
+
+		$email = trim($email);
+		if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+			$this->renderLogin('Veuillez saisir une adresse e-mail et un mot de passe valides.', $email, 422);
+			return;
+		}
+
+		try {
+			$user = $this->personneModel->authenticate($email, $password);
+			if ($user === null) {
+				$this->renderLogin('Adresse e-mail ou mot de passe incorrect.', $email, 401);
+				return;
+			}
+
+			AuthSession::authenticate($user);
+			$this->app->redirect('/animaux');
+		} catch (Throwable $e) {
+			error_log('AuthenticationController login error: ' . $e->getMessage());
+			$this->app->halt(500, 'Impossible de traiter la connexion.');
+		}
+	}
+
+	protected function renderLogin(string $error = '', string $email = '', int $status = 200): void
+	{
+		$this->app->response()->status($status);
+		$this->app->render('auth/login', [
+			'error' => $error,
+			'email' => $email,
+		]);
+	}
+}

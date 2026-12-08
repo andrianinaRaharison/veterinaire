@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AnimalModel;
+use app\utils\AuthSession;
 use flight\Engine;
 use Throwable;
 
@@ -14,8 +15,9 @@ class AnimalController extends AbstractEntityController
     }
 
     public function pageIndex(): void
-    {
+    { 
         try {
+            $authenticatedUser = AuthSession::currentUser();
             $filters = [
                 'q' => isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '',
                 'sort' => isset($_GET['sort']) && is_string($_GET['sort']) ? $_GET['sort'] : 'nom',
@@ -26,6 +28,7 @@ class AnimalController extends AbstractEntityController
                 'title' => 'Liste des animaux',
                 'animals' => $this->model->getAll($filters),
                 'filters' => $filters,
+                'authenticatedUser' => $authenticatedUser,
             ]);
         } catch (Throwable $e) {
             error_log('AnimalController pageIndex error: ' . $e->getMessage());

@@ -2,16 +2,22 @@
 -- INSERTION DES DONNÉES
 -- ============================================================================
 
--- Personnes (mot de passe par défaut pour tous les comptes de test : "123456")
-INSERT INTO personne (nom, email, mot_de_passe, telephone) VALUES
-    ('Rakoto', 'rakoto@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0320000000'),
-    ('Rabe', 'rabe@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0330000000'),
-    ('Rasoa', 'rasoa@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0340000000'),
-    ('Rakely', 'rakely@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0370000000'),
-    ('Radoko', 'radoko@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0320000001'),
-    ('Vety', 'vety@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0330000002'),
-    ('Veterinarian', 'veterinarian@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0340000003'),
-    ('Dokotera', 'dokotera@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0370000004');
+INSERT OR IGNORE INTO role (libelle) VALUES
+    ('Veterinaire'),
+    ('Receptionniste'),
+    ('Visiteur'),
+    ('admin');
+
+-- Personnes (mot de passe par défaut pour tous les comptes de test : "password")
+INSERT INTO personne (nom, email, mot_de_passe, telephone, id_role) VALUES
+    ('Rakoto', 'rakoto@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0320000000', (SELECT id_role FROM role WHERE libelle = 'Visiteur')),
+    ('Rabe', 'rabe@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0330000000', (SELECT id_role FROM role WHERE libelle = 'Visiteur')),
+    ('Rasoa', 'rasoa@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0340000000', (SELECT id_role FROM role WHERE libelle = 'Visiteur')),
+    ('Rakely', 'rakely@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0370000000', (SELECT id_role FROM role WHERE libelle = 'Visiteur')),
+    ('Radoko', 'radoko@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0320000001', (SELECT id_role FROM role WHERE libelle = 'Veterinaire')),
+    ('Vety', 'vety@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0330000002', (SELECT id_role FROM role WHERE libelle = 'Veterinaire')),
+    ('Veterinarian', 'veterinarian@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0340000003', (SELECT id_role FROM role WHERE libelle = 'Veterinaire')),
+    ('Dokotera', 'dokotera@veto.mg', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0370000004', (SELECT id_role FROM role WHERE libelle = 'Veterinaire'));
 
 -- Races et poids moyens
 INSERT INTO race (nom, poids_moyen) VALUES

@@ -1,10 +1,18 @@
 -- 1. Table centrale des personnes (propriétaires, contacts d'urgence, vétérinaires)
+CREATE TABLE role (
+    id_role INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle VARCHAR(100) NOT NULL
+);
+CREATE UNIQUE INDEX uq_role_libelle ON role (libelle);
+
 CREATE TABLE personne (
     id_personne INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL,
     mot_de_passe TEXT NOT NULL,
     telephone VARCHAR(16),
+    id_role INTEGER NOT NULL,
+    CONSTRAINT fk_personne_role FOREIGN KEY (id_role) REFERENCES role(id_role),
     CONSTRAINT uk_email UNIQUE (email)
 );
 

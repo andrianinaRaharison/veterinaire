@@ -139,6 +139,40 @@ body {
     margin-bottom: 32px;
 }
 
+.page-header-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.page-header-topline .eyebrow {
+    margin: 0;
+}
+
+.role-badge,
+.login-link {
+    color: #176f5d;
+    font-size: 0.85rem;
+    font-weight: 650;
+}
+
+.role-badge {
+    padding: 7px 11px;
+    border: 1px solid #cfe5db;
+    border-radius: 999px;
+    background: #e8f4ef;
+}
+
+.login-link {
+    text-decoration: none;
+}
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
 .back-link {
     display: inline-flex;
     align-items: center;

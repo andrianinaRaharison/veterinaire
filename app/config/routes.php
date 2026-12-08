@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AnimalController;
+use app\controllers\AuthenticationController;
 use app\controllers\ContactUrgenceController;
 use app\controllers\PersonneController;
 use app\controllers\ProprietaireAnimalController;
@@ -23,6 +24,8 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/', [ AnimalController::class, 'pageIndex' ]);
 	$router->get('/animaux', [ AnimalController::class, 'pageIndex' ]);
 	$router->get('/animaux/@id:[0-9]+', [ AnimalController::class, 'pageShow' ]);
+	$router->get('/connexion', [ AuthenticationController::class, 'pageLogin' ]);
+	$router->post('/connexion', [ AuthenticationController::class, 'login' ]);
 
 	$router->group('/api', function(Router $router) {
 		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
