@@ -28,7 +28,7 @@
     
     <div class="app-shell">
         <?php
-        $currentPage = 'appointments';
+        $activeNav = 'appointments';
         require __DIR__ . '/../partials/sidebar.php';
         ?>
 
