@@ -27,3 +27,7 @@ routes:
  rendez-vous 2:
 - Créer une table statut dans rendezvous.sql avec les colonnes suivantes : id_statut (clé primaire), nom_statut (texte).
 - liée la table 'rendezvous' à la table 'statut' avec une clé étrangère id_statut.
+
+
+rendez-vous 3: A faire
+- dans  partials/sidebar.php enlevé la section <?php if ($isVeterinarian): ?> Pour éviter les erreurs futurs et sécurité.On va tout de suite dirigé les vétérinaire vers veterinaire/index.php
