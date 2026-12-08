@@ -436,6 +436,46 @@ tbody tr:hover {
     font-size: 0.9rem;
 }
 
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.pagination a,
+.pagination-disabled {
+    padding: 9px 13px;
+    border: 1px solid #cfe5db;
+    border-radius: 8px;
+    color: #176f5d;
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.pagination a:hover,
+.pagination a:focus-visible {
+    background: #e8f4ef;
+}
+
+.pagination-disabled {
+    color: #819089;
+}
+
+.pagination-status {
+    color: #405660;
+    font-size: 0.9rem;
+}
+
+.pagination-summary {
+    margin: 12px 4px 0;
+    color: #60717b;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
 .empty-state {
     padding: 32px;
 }

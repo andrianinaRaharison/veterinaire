@@ -147,7 +147,9 @@ Les autres pages et API ne sont pas encore limitées par rôle. Les rôles `Rece
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Vérification des contrôles d'accès : sans connexion, l'accès aux rendez-vous vétérinaires est refusé (HTTP 401) ; avec une session d'un rôle autre que « Veterinaire », il est refusé (HTTP 403). La connexion vérifie le mot de passe haché et renouvelle l'identifiant de session ; la déconnexion exige un jeton CSRF valide.
+
+Limite constatée : les routes `/api/...` ne sont pas protégées par les middlewares d'authentification et de rôle. Changer l'identifiant d'un animal sur ces routes n'est donc pas bloqué par l'authentification actuelle ; le contrôle des droits sur ces ressources reste à mettre en place.
 
 ---
 
