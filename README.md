@@ -28,11 +28,22 @@ L'espace vétérinaire `/veterinaire/rendezvous` est réservé aux comptes
 authentifiés ayant le rôle `Veterinaire`. Il permet de consulter, ajouter,
 modifier, supprimer et réattribuer les rendez-vous.
 
+L'espace d'administration est réservé aux comptes authentifiés ayant le rôle
+`admin`. `/admin/rendezvous` affiche les rendez-vous à venir et permet d'en
+modifier le statut ou de les supprimer après confirmation ; `/admin/statut`
+donne accès à leur gestion des statuts ;
+`/admin/employes` permet d'ajouter, modifier et supprimer les employés. Les
+employés sont stockés dans `employes` et leurs mots de passe sont hachés avant
+stockage. Ces fiches sont distinctes des comptes de connexion de la table
+`personne`. Aucun compte administrateur par défaut n'est créé : attribuez le
+rôle `admin` à un compte de confiance existant après initialisation.
+
 ## Middlewares
 
 Flight applique `SecurityHeadersMiddleware` à toutes les routes.
 `AuthenticationMiddleware` et `RoleMiddleware` protègent le groupe
-`/veterinaire`; l'authentification est exécutée avant la vérification du rôle.
+`/veterinaire` et le groupe `/admin`; l'authentification est exécutée avant la
+vérification du rôle.
 
 - `AuthenticationMiddleware` lit l'utilisateur dans
   `$_SESSION['auth']['user']`, exige un `id_personne` positif et le rend
@@ -53,6 +64,16 @@ Pour initialiser une nouvelle base, exécutez à la racine du projet :
 sqlite3 database/veterinaire.sqlite < database/schema.sql
 sqlite3 database/veterinaire.sqlite < database/data.sql
 sqlite3 database/veterinaire.sqlite < database/rendezvous.sql
+sqlite3 database/veterinaire.sqlite < database/admin.sql
+```
+
+Pour autoriser un compte existant à accéder à l'administration, remplacez
+`adresse@example.com` par son adresse dans cette commande :
+
+```sql
+UPDATE personne
+SET id_role = (SELECT id_role FROM role WHERE libelle = 'admin')
+WHERE email = 'adresse@example.com';
 ```
 
 Pour une base existante créée avant l'ajout du lien personne-rôle, appliquez
@@ -71,4 +92,6 @@ avec une colonne texte `statut`, appliquez une fois la migration
 `database/rendezvous.sql`. La migration conserve les rendez-vous existants;
 le script d'initialisation ajoute les données de démonstration sans doublons.
 Le schéma et les données de démonstration sont conservés dans `database/`.
+Pour une base existante, exécutez `database/admin.sql` après la création des
+tables `statut` et `rendezvous`.
 L'extension PHP `pdo_sqlite` est requise.
