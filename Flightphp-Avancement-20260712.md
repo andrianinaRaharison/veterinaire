@@ -26,7 +26,7 @@
 | 1 | Organisation du binôme | À faire | 07/12/2026 |
 | 2 | Environnement installé | À faire | 07/12/2026 |
 | 3 | Premier « Hello » avec Flight | À faire | 07/12/2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/2026 |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
@@ -76,20 +76,27 @@
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+| Action | Visiteur | Receptionniste | Veterinaire | admin |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Voir les pages et API non protégées | Oui (accès public) | Oui (accès public) | Oui (accès public) | Oui (accès public) |
+| Se connecter et se déconnecter | Oui (avec un compte) | Oui (avec un compte) | Oui | Oui |
+| Consulter, créer, modifier et supprimer ses rendez-vous attribués | Non | Non | Oui | Non |
+| Réattribuer un rendez-vous qui lui est attribué | Non | Non | Oui | Non |
+
+Les autres pages et API ne sont pas encore limitées par rôle. Les rôles `Receptionniste` et `admin` existent dans les données, mais leurs droits spécifiques ne sont pas implémentés.
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Middleware et contrôle des rôles | Le middleware d’authentification lit l’utilisateur en session et refuse l’accès sans session (401).<br>Le middleware de rôle vérifie la présence d’un rôle autorisé et refuse l’accès sinon (403).<br>Le groupe des rendez-vous applique les deux contrôles, puis vérifie aussi l’affectation du rendez-vous. | `app/middlewares/AuthenticationMiddleware.php`, `app/middlewares/RoleMiddleware.php`, `app/config/routes.php` |
+| Mots de passe et sessions | Les mots de passe sont hachés avec `password_hash` et vérifiés avec `password_verify`.<br>La session utilise des cookies HttpOnly et SameSite, et son identifiant est renouvelé à la connexion.<br>Les formulaires de déconnexion et de rendez-vous vérifient un jeton CSRF. | `app/models/PersonneModel.php`, `app/utils/AuthSession.php`, `app/controllers/AuthenticationController.php` |
+| Rendez-vous et clés étrangères SQLite | Un rendez-vous référence un vétérinaire, un animal et un statut par leurs identifiants.<br>Le modèle joint la table `statut` pour afficher son libellé et valide l’identifiant reçu.<br>La migration conserve les rendez-vous et leurs statuts lors de la normalisation de l’ancienne table. | `database/rendezvous.sql`, `database/migrations/20261208_normalize_rendezvous_status.sql`, `app/models/RendezvousModel.php` |
 
 ---
 
@@ -99,8 +106,8 @@
 - [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
