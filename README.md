@@ -93,5 +93,6 @@ avec une colonne texte `statut`, appliquez une fois la migration
 le script d'initialisation ajoute les données de démonstration sans doublons.
 Le schéma et les données de démonstration sont conservés dans `database/`.
 Pour une base existante, exécutez `database/admin.sql` après la création des
-tables `statut` et `rendezvous`.
+tables `statut` et `rendezvous`. Les comptes des employés sont stockés dans
+`personne` et identifiés par leur rôle.
 L'extension PHP `pdo_sqlite` est requise.

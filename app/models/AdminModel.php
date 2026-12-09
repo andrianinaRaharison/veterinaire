@@ -6,6 +6,7 @@ namespace app\models;
 use InvalidArgumentException;
 use PDO;
 use RuntimeException;
+use Throwable;
 
 class AdminModel extends AbstractEntityModel
 {
@@ -43,78 +44,118 @@ class AdminModel extends AbstractEntityModel
 
     public function addEmploye(
         string $nom,
-        string $prenom,
         string $role,
         string $email,
         string $mot_de_passe
     ): int {
-        [$nom, $prenom, $role, $email] = $this->validateEmploye($nom, $prenom, $role, $email);
+        [$nom, $role, $email] = $this->validateEmploye($nom, $role, $email);
+        $roleId = $this->getRoleId($role);
         $this->ensureEmailAvailable($email);
 
-        $statement = $this->pdo->prepare(
-            'INSERT INTO employes (nom, prenom, role, email, mot_de_passe)
-             VALUES (:nom, :prenom, :role, :email, :mot_de_passe)'
-        );
-        $statement->execute([
-            ':nom' => $nom,
-            ':prenom' => $prenom,
-            ':role' => $role,
-            ':email' => $email,
-            ':mot_de_passe' => $this->hashPassword($mot_de_passe),
-        ]);
+        return $this->withinTransaction(function () use ($nom, $role, $roleId, $email, $mot_de_passe): int {
+            $statement = $this->pdo->prepare(
+                'INSERT INTO personne (nom, email, mot_de_passe, id_role)
+                 VALUES (:nom, :email, :mot_de_passe, :id_role)'
+            );
+            $statement->execute([
+                ':nom' => $nom,
+                ':email' => $email,
+                ':mot_de_passe' => $this->hashPassword($mot_de_passe),
+                ':id_role' => $roleId,
+            ]);
 
-        return (int) $this->pdo->lastInsertId();
+            $idPersonne = (int) $this->pdo->lastInsertId();
+            if ($role === 'Veterinaire') {
+                $this->ensureVeterinarianRecord($idPersonne);
+            }
+
+            return $idPersonne;
+        });
     }
 
     public function updateEmploye(
-        int $id_employe,
+        int $id_personne,
         string $nom,
-        string $prenom,
         string $role,
         string $email,
         string $mot_de_passe
     ): bool {
-        $this->validateId($id_employe);
-        [$nom, $prenom, $role, $email] = $this->validateEmploye($nom, $prenom, $role, $email);
-        $this->ensureEmailAvailable($email, $id_employe);
+        $this->validateId($id_personne);
+        [$nom, $role, $email] = $this->validateEmploye($nom, $role, $email);
+        $roleId = $this->getRoleId($role);
+        $this->ensureEmailAvailable($email, $id_personne);
 
-        $params = [
-            ':nom' => $nom,
-            ':prenom' => $prenom,
-            ':role' => $role,
-            ':email' => $email,
-            ':id_employe' => $id_employe,
-        ];
-        $sql = 'UPDATE employes
-                SET nom = :nom, prenom = :prenom, role = :role, email = :email';
-        if (trim($mot_de_passe) !== '') {
-            $sql .= ', mot_de_passe = :mot_de_passe';
-            $params[':mot_de_passe'] = $this->hashPassword($mot_de_passe);
-        }
-        $sql .= ' WHERE id_employe = :id_employe';
+        return $this->withinTransaction(function () use (
+            $id_personne,
+            $nom,
+            $role,
+            $roleId,
+            $email,
+            $mot_de_passe
+        ): bool {
+            $currentRole = $this->getEmployeRole($id_personne);
+            if ($currentRole === null) {
+                return false;
+            }
 
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute($params);
+            if ($currentRole === 'Veterinaire' && $role !== 'Veterinaire') {
+                $this->removeVeterinarianRecord($id_personne);
+            }
 
-        return $statement->rowCount() > 0;
+            $params = [
+                ':id_role' => $roleId,
+                ':nom' => $nom,
+                ':email' => $email,
+                ':id_personne' => $id_personne,
+            ];
+            $sql = 'UPDATE personne SET id_role = :id_role, nom = :nom, email = :email';
+            if (trim($mot_de_passe) !== '') {
+                $sql .= ', mot_de_passe = :mot_de_passe';
+                $params[':mot_de_passe'] = $this->hashPassword($mot_de_passe);
+            }
+            $sql .= ' WHERE id_personne = :id_personne';
+
+            $statement = $this->pdo->prepare($sql);
+            $statement->execute($params);
+            if ($role === 'Veterinaire') {
+                $this->ensureVeterinarianRecord($id_personne);
+            }
+
+            return true;
+        });
     }
 
-    public function deleteEmploye(int $id_employe): bool
+    public function deleteEmploye(int $id_personne): bool
     {
-        $this->validateId($id_employe);
-        $statement = $this->pdo->prepare('DELETE FROM employes WHERE id_employe = :id_employe');
-        $statement->execute([':id_employe' => $id_employe]);
+        $this->validateId($id_personne);
 
-        return $statement->rowCount() > 0;
+        return $this->withinTransaction(function () use ($id_personne): bool {
+            $role = $this->getEmployeRole($id_personne);
+            if ($role === null) {
+                return false;
+            }
+            if ($role === 'Veterinaire') {
+                $this->removeVeterinarianRecord($id_personne);
+            }
+
+            $statement = $this->pdo->prepare(
+                'DELETE FROM personne WHERE id_personne = :id_personne'
+            );
+            $statement->execute([':id_personne' => $id_personne]);
+
+            return $statement->rowCount() > 0;
+        });
     }
 
     /** @return array<int, array<string, mixed>> */
     public function getEmployes(): array
     {
         return $this->pdo->query(
-            'SELECT id_employe, nom, prenom, role, email
-             FROM employes
-             ORDER BY nom, prenom, id_employe'
+            "SELECT p.id_personne, p.nom, r.libelle AS role, p.email
+             FROM personne p
+             JOIN role r ON r.id_role = p.id_role
+             WHERE r.libelle IN ('Receptionniste', 'Veterinaire')
+             ORDER BY p.nom, p.id_personne"
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -167,16 +208,15 @@ class AdminModel extends AbstractEntityModel
         return $statement->rowCount() > 0;
     }
 
-    /** @return array{string, string, string, string} */
-    private function validateEmploye(string $nom, string $prenom, string $role, string $email): array
+    /** @return array{string, string, string} */
+    private function validateEmploye(string $nom, string $role, string $email): array
     {
         $nom = trim($nom);
-        $prenom = trim($prenom);
         $role = trim($role);
         $email = trim($email);
 
-        if ($nom === '' || $prenom === '') {
-            throw new InvalidArgumentException('Le nom et le prénom sont obligatoires.');
+        if ($nom === '') {
+            throw new InvalidArgumentException('Le nom est obligatoire.');
         }
         if (!in_array($role, ['Receptionniste', 'Veterinaire'], true)) {
             throw new InvalidArgumentException('Le rôle doit être Receptionniste ou Veterinaire.');
@@ -185,16 +225,16 @@ class AdminModel extends AbstractEntityModel
             throw new InvalidArgumentException('Adresse e-mail invalide.');
         }
 
-        return [$nom, $prenom, $role, $email];
+        return [$nom, $role, $email];
     }
 
     private function ensureEmailAvailable(string $email, ?int $excludedId = null): void
     {
-        $sql = 'SELECT 1 FROM employes WHERE email = :email COLLATE NOCASE';
+        $sql = 'SELECT 1 FROM personne WHERE email = :email COLLATE NOCASE';
         $params = [':email' => $email];
         if ($excludedId !== null) {
-            $sql .= ' AND id_employe != :id_employe';
-            $params[':id_employe'] = $excludedId;
+            $sql .= ' AND id_personne != :id_personne';
+            $params[':id_personne'] = $excludedId;
         }
         $sql .= ' LIMIT 1';
 
@@ -213,9 +253,103 @@ class AdminModel extends AbstractEntityModel
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
         if ($hash === false) {
-            throw new RuntimeException('Impossible de sécuriser le mot de passe de l’employé.');
+            throw new RuntimeException('Impossible de sécuriser le mot de passe du compte.');
         }
 
         return $hash;
+    }
+
+    private function getRoleId(string $role): int
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT id_role FROM role WHERE libelle = :libelle'
+        );
+        $statement->execute([':libelle' => $role]);
+        $roleId = $statement->fetchColumn();
+        if ($roleId === false) {
+            throw new InvalidArgumentException('Le rôle demandé est absent de la base de données.');
+        }
+
+        return (int) $roleId;
+    }
+
+    private function getEmployeRole(int $idPersonne): ?string
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT r.libelle
+             FROM personne p
+             JOIN role r ON r.id_role = p.id_role
+             WHERE p.id_personne = :id_personne
+               AND r.libelle IN ('Receptionniste', 'Veterinaire')"
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+        $role = $statement->fetchColumn();
+
+        return $role === false ? null : (string) $role;
+    }
+
+    private function ensureVeterinarianRecord(int $idPersonne): void
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT 1 FROM veterinaire WHERE id_personne = :id_personne LIMIT 1'
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+        if ($statement->fetchColumn() !== false) {
+            return;
+        }
+
+        $statement = $this->pdo->prepare(
+            'INSERT INTO veterinaire (id_personne) VALUES (:id_personne)'
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+    }
+
+    private function removeVeterinarianRecord(int $idPersonne): void
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT id_veterinaire FROM veterinaire WHERE id_personne = :id_personne'
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+        $idVeterinaires = $statement->fetchAll(PDO::FETCH_COLUMN);
+        if ($idVeterinaires === []) {
+            return;
+        }
+
+        $statement = $this->pdo->prepare(
+            'SELECT 1 FROM rendezvous WHERE id_veterinaire = :id_veterinaire LIMIT 1'
+        );
+        foreach ($idVeterinaires as $idVeterinaire) {
+            $statement->execute([':id_veterinaire' => $idVeterinaire]);
+            if ($statement->fetchColumn() !== false) {
+                throw new InvalidArgumentException(
+                    'Impossible de retirer ce vétérinaire : des rendez-vous lui sont associés.'
+                );
+            }
+        }
+
+        $statement = $this->pdo->prepare(
+            'DELETE FROM veterinaire WHERE id_personne = :id_personne'
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+    }
+
+    /** @template T
+     *  @param callable(): T $callback
+     *  @return T
+     */
+    private function withinTransaction(callable $callback)
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $result = $callback();
+            $this->pdo->commit();
+
+            return $result;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 }

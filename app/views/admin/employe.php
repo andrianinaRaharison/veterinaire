@@ -8,10 +8,6 @@
             <input name="nom" maxlength="100" required>
         </label>
         <label>
-            Prénom
-            <input name="prenom" maxlength="100" required>
-        </label>
-        <label>
             Rôle
             <select name="role" required>
                 <option value="Receptionniste">Réceptionniste</option>
@@ -43,7 +39,6 @@
                 <thead>
                     <tr>
                         <th>Nom</th>
-                        <th>Prénom</th>
                         <th>Rôle</th>
                         <th>E-mail</th>
                         <th>Actions</th>
@@ -53,7 +48,6 @@
                     <?php foreach ($employes as $employe): ?>
                         <tr>
                             <td><?= htmlspecialchars((string) $employe['nom'], ENT_QUOTES, 'UTF-8') ?></td>
-                            <td><?= htmlspecialchars((string) $employe['prenom'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) $employe['role'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td><?= htmlspecialchars((string) $employe['email'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td class="admin-employee-actions">
@@ -61,14 +55,10 @@
                                     <summary>Modifier</summary>
                                     <form class="admin-employee-form admin-update-form" method="post" action="/admin/employes/update">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                        <input type="hidden" name="id_employe" value="<?= (int) $employe['id_employe'] ?>">
+                                        <input type="hidden" name="id_personne" value="<?= (int) $employe['id_personne'] ?>">
                                         <label>
                                             Nom
                                             <input name="nom" value="<?= htmlspecialchars((string) $employe['nom'], ENT_QUOTES, 'UTF-8') ?>" maxlength="100" required>
-                                        </label>
-                                        <label>
-                                            Prénom
-                                            <input name="prenom" value="<?= htmlspecialchars((string) $employe['prenom'], ENT_QUOTES, 'UTF-8') ?>" maxlength="100" required>
                                         </label>
                                         <label>
                                             Rôle
@@ -94,7 +84,7 @@
                                     data-confirm="Confirmer la suppression de cet employé ?"
                                 >
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="hidden" name="id_employe" value="<?= (int) $employe['id_employe'] ?>">
+                                    <input type="hidden" name="id_personne" value="<?= (int) $employe['id_personne'] ?>">
                                     <button class="danger-button" type="submit">Supprimer</button>
                                 </form>
                             </td>

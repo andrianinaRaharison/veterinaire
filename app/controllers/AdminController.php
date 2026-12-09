@@ -68,7 +68,6 @@ class AdminController
         $this->handleMutation('/admin/employes#employes', function (): string {
             $this->adminModel->addEmploye(
                 $this->postedString('nom'),
-                $this->postedString('prenom'),
                 $this->postedString('role'),
                 $this->postedString('email'),
                 $this->postedString('mot_de_passe')
@@ -82,9 +81,8 @@ class AdminController
     {
         $this->handleMutation('/admin/employes#employes', function (): string {
             if (!$this->adminModel->updateEmploye(
-                $this->postedPositiveInteger('id_employe'),
+                $this->postedPositiveInteger('id_personne'),
                 $this->postedString('nom'),
-                $this->postedString('prenom'),
                 $this->postedString('role'),
                 $this->postedString('email'),
                 $this->postedString('mot_de_passe')
@@ -99,7 +97,7 @@ class AdminController
     public function deleteEmploye(): void
     {
         $this->handleMutation('/admin/employes#employes', function (): string {
-            if (!$this->adminModel->deleteEmploye($this->postedPositiveInteger('id_employe'))) {
+            if (!$this->adminModel->deleteEmploye($this->postedPositiveInteger('id_personne'))) {
                 throw new InvalidArgumentException('Employé introuvable.');
             }
 

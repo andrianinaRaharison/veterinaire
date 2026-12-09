@@ -16,7 +16,7 @@ CREATE TABLE personne (
     CONSTRAINT uk_email UNIQUE (email)
 );
 
--- 2. Table des races
+-- 2. Table des races 
 CREATE TABLE race (
     id_race INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(100) NOT NULL UNIQUE,
