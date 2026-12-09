@@ -46,7 +46,7 @@ class AnimalModel extends AbstractEntityModel
     private function fetchAnimals(array $filters, ?int $limit = null, int $offset = 0): array
     {
         $sortColumns = [
-            'nom' => 'a.nom',
+            'nom' => 'a.nom COLLATE NOCASE',
             'espece' => 'a.espece',
             'race' => 'r.nom',
             'poids' => 'a.poids',
@@ -86,7 +86,7 @@ class AnimalModel extends AbstractEntityModel
             FROM animal a
             LEFT JOIN race r ON r.id_race = a.id_race
             $where
-            ORDER BY ($orderBy IS NULL) ASC, $orderBy $direction, a.nom ASC, a.id_animal ASC
+            ORDER BY ($orderBy IS NULL) ASC, $orderBy $direction, a.nom COLLATE NOCASE ASC, a.id_animal ASC
         ";
 
         if ($limit !== null) {
