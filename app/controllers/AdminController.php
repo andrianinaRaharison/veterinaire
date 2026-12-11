@@ -25,6 +25,11 @@ class AdminController
         $this->renderPage('index', 'rendezvous');
     }
 
+    public function dashboard(): void
+    {
+        $this->renderPage('dashboard', 'dashboard');
+    }
+
     public function employes(): void
     {
         $this->renderPage('employe', 'employes');
@@ -115,21 +120,24 @@ class AdminController
 
             $viewData = [
                 'title' => match ($activePage) {
+                    'dashboard' => 'Tableau de bord',
                     'employes' => 'Gestion des employés',
                     'statuts' => 'Gestion des statuts',
                     default => 'Rendez-vous à venir',
                 },
                 'activeAdminPage' => $activePage,
-                'rendezvous' => $this->adminModel->getRendezvous(),
-                'employes' => $this->adminModel->getEmployes(),
-                'statuts' => $this->adminModel->getStatuts(),
                 'authenticatedUser' => $this->app->get('auth.user'),
                 'csrfToken' => AuthSession::csrfToken(),
                 'cspNonce' => $this->app->get('csp_nonce'),
                 'flash' => is_array($flash) ? $flash : null,
             ];
 
-            if ($activePage === 'rendezvous' || $activePage === 'statuts') {
+            if ($activePage === 'dashboard') {
+                $viewData['dashboardStats'] = $this->adminModel->getDashboardStats();
+            } elseif ($activePage === 'rendezvous') {
+                $viewData['rendezvous'] = $this->adminModel->getRendezvous();
+                $viewData['statuts'] = $this->adminModel->getStatuts();
+            } elseif ($activePage === 'statuts') {
                 $viewData['rendezvous'] = $this->adminModel->getRendezvous();
                 $viewData['statuts'] = $this->adminModel->getStatuts();
             } elseif ($activePage === 'employes') {
