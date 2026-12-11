@@ -43,6 +43,169 @@ class PersonneModel extends AbstractEntityModel
         ];
     }
 
+    /** @return array{id_personne: int, nom: string, email: string, telephone: ?string}|null */
+    public function getClientProfile(int $idPersonne): ?array
+    {
+        $this->validateId($idPersonne);
+
+        $statement = $this->pdo->prepare(
+            "SELECT p.id_personne, p.nom, p.email, p.telephone
+             FROM personne p
+             JOIN role r ON r.id_role = p.id_role
+             WHERE p.id_personne = :id_personne
+               AND r.libelle = 'Visiteur'"
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+        $profile = $statement->fetch(\PDO::FETCH_ASSOC);
+        if ($profile === false) {
+            return null;
+        }
+
+        return [
+            'id_personne' => (int) $profile['id_personne'],
+            'nom' => (string) $profile['nom'],
+            'email' => (string) $profile['email'],
+            'telephone' => $profile['telephone'] === null ? null : (string) $profile['telephone'],
+        ];
+    }
+
+    /**
+     * @return array{id_personne: int, nom: string, email: string, telephone: ?string}
+     */
+    public function updateClientProfile(
+        int $idPersonne,
+        string $nom,
+        string $email,
+        string $telephone,
+        string $currentPassword
+    ): array {
+        $nom = trim($nom);
+        $email = trim($email);
+        $telephone = trim($telephone);
+
+        if ($nom === '') {
+            throw new InvalidArgumentException('Le nom est obligatoire.');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Adresse e-mail invalide.');
+        }
+        if (strlen($nom) > 100 || strlen($email) > 100 || strlen($telephone) > 16) {
+            throw new InvalidArgumentException('Un ou plusieurs champs dépassent la longueur autorisée.');
+        }
+
+        $account = $this->getClientAccount($idPersonne);
+        $this->verifyCurrentPassword($account, $currentPassword);
+
+        $emailStatement = $this->pdo->prepare(
+            'SELECT 1
+             FROM personne
+             WHERE email = :email COLLATE NOCASE
+               AND id_personne != :id_personne
+             LIMIT 1'
+        );
+        $emailStatement->execute([
+            ':email' => $email,
+            ':id_personne' => $idPersonne,
+        ]);
+        if ($emailStatement->fetchColumn() !== false) {
+            throw new InvalidArgumentException('Cette adresse e-mail est déjà utilisée.');
+        }
+
+        $statement = $this->pdo->prepare(
+            'UPDATE personne
+             SET nom = :nom, email = :email, telephone = :telephone
+             WHERE id_personne = :id_personne'
+        );
+        $statement->execute([
+            ':nom' => $nom,
+            ':email' => $email,
+            ':telephone' => $telephone === '' ? null : $telephone,
+            ':id_personne' => $idPersonne,
+        ]);
+
+        $profile = $this->getClientProfile($idPersonne);
+        if ($profile === null) {
+            throw new RuntimeException('Le compte client est introuvable après sa mise à jour.');
+        }
+
+        return $profile;
+    }
+
+    /**
+     * @return array{id_personne: int, nom: string, email: string, telephone: ?string}
+     */
+    public function changeClientPassword(
+        int $idPersonne,
+        string $currentPassword,
+        string $newPassword,
+        string $passwordConfirmation
+    ): array {
+        if ($newPassword === '') {
+            throw new InvalidArgumentException('Le nouveau mot de passe est obligatoire.');
+        }
+        $passwordLength = preg_match_all('/./us', $newPassword);
+        if ($passwordLength === false || $passwordLength < 8) {
+            throw new InvalidArgumentException('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+        }
+        if ($newPassword !== $passwordConfirmation) {
+            throw new InvalidArgumentException('La confirmation du mot de passe ne correspond pas.');
+        }
+
+        $account = $this->getClientAccount($idPersonne);
+        $this->verifyCurrentPassword($account, $currentPassword);
+
+        $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+        if ($passwordHash === false) {
+            throw new RuntimeException('Impossible de sécuriser le nouveau mot de passe.');
+        }
+
+        $statement = $this->pdo->prepare(
+            'UPDATE personne SET mot_de_passe = :mot_de_passe WHERE id_personne = :id_personne'
+        );
+        $statement->execute([
+            ':mot_de_passe' => $passwordHash,
+            ':id_personne' => $idPersonne,
+        ]);
+
+        $profile = $this->getClientProfile($idPersonne);
+        if ($profile === null) {
+            throw new RuntimeException('Le compte client est introuvable après la mise à jour du mot de passe.');
+        }
+
+        return $profile;
+    }
+
+    /** @return array{id_personne: int, mot_de_passe: string} */
+    private function getClientAccount(int $idPersonne): array
+    {
+        $this->validateId($idPersonne);
+        $statement = $this->pdo->prepare(
+            "SELECT p.id_personne, p.mot_de_passe
+             FROM personne p
+             JOIN role r ON r.id_role = p.id_role
+             WHERE p.id_personne = :id_personne
+               AND r.libelle = 'Visiteur'"
+        );
+        $statement->execute([':id_personne' => $idPersonne]);
+        $account = $statement->fetch(\PDO::FETCH_ASSOC);
+        if ($account === false) {
+            throw new InvalidArgumentException('Compte client introuvable.');
+        }
+
+        return [
+            'id_personne' => (int) $account['id_personne'],
+            'mot_de_passe' => (string) $account['mot_de_passe'],
+        ];
+    }
+
+    /** @param array{id_personne: int, mot_de_passe: string} $account */
+    private function verifyCurrentPassword(array $account, string $currentPassword): void
+    {
+        if (!password_verify($currentPassword, $account['mot_de_passe'])) {
+            throw new InvalidArgumentException('Le mot de passe actuel est incorrect.');
+        }
+    }
+
     protected function normalizeData(array $values, bool $isUpdate): array
     {
         if (array_key_exists(':email', $values) && !filter_var($values[':email'], FILTER_VALIDATE_EMAIL)) {

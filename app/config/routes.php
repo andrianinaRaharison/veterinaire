@@ -4,6 +4,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\AdminController;
 use app\controllers\AnimalController;
 use app\controllers\AuthenticationController;
+use app\controllers\ClientController;
 use app\controllers\ContactUrgenceController;
 use app\controllers\PersonneController;
 use app\controllers\ProprietaireAnimalController;
@@ -32,6 +33,16 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/connexion', [ AuthenticationController::class, 'pageLogin' ]);
 	$router->post('/connexion', [ AuthenticationController::class, 'login' ]);
 	$router->post('/deconnexion', [ AuthenticationController::class, 'logout' ]);
+
+	$router->group('/espace-client', function(Router $router) {
+		$router->get('', [ ClientController::class, 'index' ]);
+		$router->get('/parametres', [ ClientController::class, 'settings' ]);
+		$router->post('/parametres/profil', [ ClientController::class, 'updateProfile' ]);
+		$router->post('/parametres/mot-de-passe', [ ClientController::class, 'changePassword' ]);
+	}, [
+		AuthenticationMiddleware::class,
+		new RoleMiddleware($app, ['Visiteur']),
+	]);
 
 	$router->group('/veterinaire', function(Router $router) {
 		$router->get('/rendezvous', [ RendezvousController::class, 'index' ]);
