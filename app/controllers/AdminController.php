@@ -7,6 +7,7 @@ use app\models\AdminModel;
 use app\utils\AuthSession;
 use flight\Engine;
 use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 class AdminController
@@ -60,7 +61,10 @@ class AdminController
     public function deleteRendezvous(): void
     {
         $this->handleMutation('/admin/rendezvous', function (): string {
-            if (!$this->adminModel->deleteRendezvous($this->postedPositiveInteger('id_rendezvous'))) {
+            if (!$this->adminModel->deleteRendezvous(
+                $this->postedPositiveInteger('id_rendezvous'),
+                $this->authenticatedPersonId()
+            )) {
                 throw new InvalidArgumentException('Rendez-vous introuvable.');
             }
 
@@ -90,7 +94,8 @@ class AdminController
                 $this->postedString('nom'),
                 $this->postedString('role'),
                 $this->postedString('email'),
-                $this->postedString('mot_de_passe')
+                $this->postedString('mot_de_passe'),
+                $this->authenticatedPersonId()
             )) {
                 throw new InvalidArgumentException('Employé introuvable.');
             }
@@ -102,7 +107,10 @@ class AdminController
     public function deleteEmploye(): void
     {
         $this->handleMutation('/admin/employes#employes', function (): string {
-            if (!$this->adminModel->deleteEmploye($this->postedPositiveInteger('id_personne'))) {
+            if (!$this->adminModel->deleteEmploye(
+                $this->postedPositiveInteger('id_personne'),
+                $this->authenticatedPersonId()
+            )) {
                 throw new InvalidArgumentException('Employé introuvable.');
             }
 
@@ -175,6 +183,20 @@ class AdminController
         }
 
         return $value;
+    }
+
+    private function authenticatedPersonId(): int
+    {
+        $user = $this->app->get('auth.user');
+        $idPersonne = filter_var(
+            is_array($user) ? ($user['id_personne'] ?? null) : null,
+            FILTER_VALIDATE_INT
+        );
+        if ($idPersonne === false || $idPersonne < 1) {
+            throw new RuntimeException('Identifiant de l’utilisateur authentifié invalide.');
+        }
+
+        return (int) $idPersonne;
     }
 
     private function postedString(string $field): string

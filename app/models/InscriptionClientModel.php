@@ -76,19 +76,28 @@ class InscriptionClientModel
             $raceId = null;
             if ($race !== null) {
                 $raceStatement = $this->pdo->prepare(
-                    'SELECT id_race FROM race WHERE nom = :nom COLLATE NOCASE LIMIT 1'
+                    'SELECT id_race, deleted_at
+                     FROM race
+                     WHERE nom = :nom COLLATE NOCASE
+                     LIMIT 1'
                 );
                 $raceStatement->execute([':nom' => $race]);
-                $existingRaceId = $raceStatement->fetchColumn();
+                $existingRace = $raceStatement->fetch(PDO::FETCH_ASSOC);
 
-                if ($existingRaceId === false) {
+                if ($existingRace === false) {
                     $insertRaceStatement = $this->pdo->prepare(
                         'INSERT INTO race (nom) VALUES (:nom)'
                     );
                     $insertRaceStatement->execute([':nom' => $race]);
                     $raceId = (int) $this->pdo->lastInsertId();
                 } else {
-                    $raceId = (int) $existingRaceId;
+                    $raceId = (int) $existingRace['id_race'];
+                    if ($existingRace['deleted_at'] !== null) {
+                        $restoreRaceStatement = $this->pdo->prepare(
+                            'UPDATE race SET deleted_at = NULL WHERE id_race = :id_race'
+                        );
+                        $restoreRaceStatement->execute([':id_race' => $raceId]);
+                    }
                 }
             }
 

@@ -31,14 +31,21 @@ class RendezvousModel extends AbstractEntityModel
                             JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
                             JOIN personne p ON p.id_personne = pr.id_personne
                             WHERE pa.id_animal = a.id_animal
+                              AND pa.deleted_at IS NULL
+                              AND pr.deleted_at IS NULL
+                              AND p.deleted_at IS NULL
                             ORDER BY p.nom
                         )
                     ) AS nom_proprietaire
              FROM rendezvous rv
-             JOIN animal a ON a.id_animal = rv.id_animal
+             JOIN animal a ON a.id_animal = rv.id_animal AND a.deleted_at IS NULL
+             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire AND v.deleted_at IS NULL
+             JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
+                 AND veterinaire.deleted_at IS NULL
              JOIN statut ON statut.id_statut = rv.id_statut
-             LEFT JOIN race ON race.id_race = a.id_race
+             LEFT JOIN race ON race.id_race = a.id_race AND race.deleted_at IS NULL
              WHERE rv.id_veterinaire = :id_veterinaire
+               AND rv.deleted_at IS NULL
              ORDER BY rv.date_heure, rv.id_rendezvous"
         );
         $statement->execute([':id_veterinaire' => $id_veterinaire]);
@@ -56,17 +63,23 @@ class RendezvousModel extends AbstractEntityModel
                     statut.nom_statut AS statut,
                     veterinaire.nom AS nom_veterinaire
              FROM rendezvous rv
-             JOIN animal a ON a.id_animal = rv.id_animal
+             JOIN animal a ON a.id_animal = rv.id_animal AND a.deleted_at IS NULL
              JOIN statut ON statut.id_statut = rv.id_statut
-             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
+             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire AND v.deleted_at IS NULL
              JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
+                 AND veterinaire.deleted_at IS NULL
              WHERE EXISTS (
                  SELECT 1
                  FROM proprietaire_animal pa
                  JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
+                 JOIN personne client ON client.id_personne = pr.id_personne
                  WHERE pa.id_animal = rv.id_animal
                    AND pr.id_personne = :id_personne
+                   AND pa.deleted_at IS NULL
+                   AND pr.deleted_at IS NULL
+                   AND client.deleted_at IS NULL
              )
+               AND rv.deleted_at IS NULL
              ORDER BY
                 CASE WHEN datetime(rv.date_heure) >= datetime('now') THEN 0 ELSE 1 END,
                 CASE WHEN datetime(rv.date_heure) >= datetime('now') THEN datetime(rv.date_heure) END ASC,
@@ -92,8 +105,8 @@ class RendezvousModel extends AbstractEntityModel
         string $date_heure,
         int $id_statut
     ): int {
-        $this->validateReference('SELECT 1 FROM veterinaire WHERE id_veterinaire = :id', $id_veterinaire, 'Vétérinaire');
-        $this->validateReference('SELECT 1 FROM animal WHERE id_animal = :id', $id_animal, 'Animal');
+        $this->validateReference('SELECT 1 FROM veterinaire WHERE id_veterinaire = :id AND deleted_at IS NULL', $id_veterinaire, 'Vétérinaire');
+        $this->validateReference('SELECT 1 FROM animal WHERE id_animal = :id AND deleted_at IS NULL', $id_animal, 'Animal');
         $this->validateReference('SELECT 1 FROM statut WHERE id_statut = :id', $id_statut, 'Statut');
         $date_heure = $this->normalizeDateTime($date_heure);
 
@@ -127,7 +140,8 @@ class RendezvousModel extends AbstractEntityModel
 
         $sql = 'UPDATE rendezvous
                 SET date_heure = :date_heure, id_statut = :id_statut
-                WHERE id_rendezvous = :id_rendezvous';
+                WHERE id_rendezvous = :id_rendezvous
+                  AND deleted_at IS NULL';
         $params = [
             ':date_heure' => $date_heure,
             ':id_statut' => $id_statut,
@@ -144,24 +158,45 @@ class RendezvousModel extends AbstractEntityModel
         return $statement->rowCount() > 0;
     }
 
-    public function deleteRendezvous(int $id_rendezvous, ?int $id_veterinaire = null): bool
+    public function deleteRendezvous(
+        int $id_rendezvous,
+        ?int $id_veterinaire = null,
+        ?int $actorId = null
+    ): bool
     {
         $this->validateId($id_rendezvous);
         if ($id_veterinaire !== null) {
             $this->validateId($id_veterinaire);
         }
-
-        $sql = 'DELETE FROM rendezvous WHERE id_rendezvous = :id_rendezvous';
-        $params = [':id_rendezvous' => $id_rendezvous];
-        if ($id_veterinaire !== null) {
-            $sql .= ' AND id_veterinaire = :id_veterinaire';
-            $params[':id_veterinaire'] = $id_veterinaire;
+        if ($actorId !== null) {
+            $this->validateId($actorId);
         }
 
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute($params);
+        return $this->withinOptionalTransaction(function () use (
+            $id_rendezvous,
+            $id_veterinaire,
+            $actorId
+        ): bool {
+            $sql = 'UPDATE rendezvous
+                    SET deleted_at = CURRENT_TIMESTAMP
+                    WHERE id_rendezvous = :id_rendezvous
+                      AND deleted_at IS NULL';
+            $params = [':id_rendezvous' => $id_rendezvous];
+            if ($id_veterinaire !== null) {
+                $sql .= ' AND id_veterinaire = :id_veterinaire';
+                $params[':id_veterinaire'] = $id_veterinaire;
+            }
 
-        return $statement->rowCount() > 0;
+            $statement = $this->pdo->prepare($sql);
+            $statement->execute($params);
+            if ($statement->rowCount() === 0) {
+                return false;
+            }
+
+            (new AuditLogModel($this->pdo))->recordDeletion('rendezvous', $id_rendezvous, $actorId);
+
+            return true;
+        });
     }
 
     public function migrerRendezvous(
@@ -175,14 +210,15 @@ class RendezvousModel extends AbstractEntityModel
             $this->validateId($id_veterinaire_actuel);
         }
         $this->validateReference(
-            'SELECT 1 FROM veterinaire WHERE id_veterinaire = :id',
+            'SELECT 1 FROM veterinaire WHERE id_veterinaire = :id AND deleted_at IS NULL',
             $nouveau_id_veterinaire,
             'Vétérinaire'
         );
 
         $sql = 'UPDATE rendezvous
                 SET id_veterinaire = :nouveau_id_veterinaire
-                WHERE id_rendezvous = :id_rendezvous';
+                WHERE id_rendezvous = :id_rendezvous
+                  AND deleted_at IS NULL';
         $params = [
             ':nouveau_id_veterinaire' => $nouveau_id_veterinaire,
             ':id_rendezvous' => $id_rendezvous,

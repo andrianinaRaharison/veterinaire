@@ -97,7 +97,11 @@ class RendezvousController
 	{
 		$this->handleMutation(function (int $idVeterinaire): string {
 			$idRendezvous = $this->postedPositiveInteger('id_rendezvous');
-			if (!$this->rendezvousModel->deleteRendezvous($idRendezvous, $idVeterinaire)) {
+			if (!$this->rendezvousModel->deleteRendezvous(
+				$idRendezvous,
+				$idVeterinaire,
+				$this->authenticatedPersonId()
+			)) {
 				throw new InvalidArgumentException('Rendez-vous introuvable ou non assigné à votre compte.');
 			}
 
@@ -164,6 +168,20 @@ class RendezvousController
 		}
 
 		return $idVeterinaire;
+	}
+
+	private function authenticatedPersonId(): int
+	{
+		$user = $this->app->get('auth.user');
+		$idPersonne = filter_var(
+			is_array($user) ? ($user['id_personne'] ?? null) : null,
+			FILTER_VALIDATE_INT
+		);
+		if ($idPersonne === false || $idPersonne < 1) {
+			throw new RuntimeException('Authentification requise pour accéder à cette ressource.', 401);
+		}
+
+		return (int) $idPersonne;
 	}
 
 	private function postedPositiveInteger(string $field): int
