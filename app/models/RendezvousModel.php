@@ -47,6 +47,38 @@ class RendezvousModel extends AbstractEntityModel
     }
 
     /** @return array<int, array<string, mixed>> */
+    public function getRendezvousByClient(int $id_personne): array
+    {
+        $this->validateId($id_personne);
+
+        $statement = $this->pdo->prepare(
+            "SELECT rv.id_rendezvous, rv.date_heure, a.nom AS nom_animal, a.espece,
+                    statut.nom_statut AS statut,
+                    veterinaire.nom AS nom_veterinaire
+             FROM rendezvous rv
+             JOIN animal a ON a.id_animal = rv.id_animal
+             JOIN statut ON statut.id_statut = rv.id_statut
+             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
+             JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
+             WHERE EXISTS (
+                 SELECT 1
+                 FROM proprietaire_animal pa
+                 JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
+                 WHERE pa.id_animal = rv.id_animal
+                   AND pr.id_personne = :id_personne
+             )
+             ORDER BY
+                CASE WHEN datetime(rv.date_heure) >= datetime('now') THEN 0 ELSE 1 END,
+                CASE WHEN datetime(rv.date_heure) >= datetime('now') THEN datetime(rv.date_heure) END ASC,
+                CASE WHEN datetime(rv.date_heure) < datetime('now') THEN datetime(rv.date_heure) END DESC,
+                rv.id_rendezvous DESC"
+        );
+        $statement->execute([':id_personne' => $id_personne]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<int, array<string, mixed>> */
     public function getAllStatuts(): array
     {
         return $this->pdo->query(
