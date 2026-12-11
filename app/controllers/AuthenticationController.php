@@ -68,7 +68,7 @@ class AuthenticationController
 	protected function redirectAuthenticatedUser(array $user): void
 	{
 		$roles = is_array($user['roles'] ?? null) ? $user['roles'] : [];
-		$path = in_array('admin', $roles, true) ? '/admin/rendezvous' : '/animaux';
+		$path = in_array('admin', $roles, true) ? '/admin/dashboard' : '/animaux';
 		$this->app->redirect($path);
 	}
 

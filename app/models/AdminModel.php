@@ -10,6 +10,55 @@ use Throwable;
 
 class AdminModel extends AbstractEntityModel
 {
+    /** @return array{
+     *     totalAppointments: int,
+     *     todayAppointments: int,
+     *     upcomingAppointments: int,
+     *     totalClients: int,
+     *     clientsWithAnimals: int,
+     *     appointmentsByStatus: array<int, array{statut: string, total: int}>
+     * }
+     */
+    public function getDashboardStats(): array
+    {
+        $appointmentCounts = $this->pdo->query(
+            "SELECT COUNT(*) AS total,
+                    COALESCE(SUM(CASE WHEN date(date_heure) = date('now') THEN 1 ELSE 0 END), 0) AS today,
+                    COALESCE(SUM(CASE WHEN datetime(date_heure) >= datetime('now') THEN 1 ELSE 0 END), 0) AS upcoming
+             FROM rendezvous"
+        )->fetch(PDO::FETCH_ASSOC);
+
+        $clientCounts = $this->pdo->query(
+            'SELECT COUNT(DISTINCT pr.id_personne) AS total,
+                    COUNT(DISTINCT CASE WHEN pa.id_animal IS NOT NULL THEN pr.id_personne END) AS with_animals
+             FROM proprietaire pr
+             LEFT JOIN proprietaire_animal pa ON pa.id_proprietaire = pr.id_proprietaire'
+        )->fetch(PDO::FETCH_ASSOC);
+
+        $appointmentsByStatus = $this->pdo->query(
+            'SELECT s.nom_statut AS statut, COUNT(rv.id_rendezvous) AS total
+             FROM statut s
+             LEFT JOIN rendezvous rv ON rv.id_statut = s.id_statut
+             GROUP BY s.id_statut, s.nom_statut
+             ORDER BY total DESC, s.nom_statut'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        return [
+            'totalAppointments' => (int) $appointmentCounts['total'],
+            'todayAppointments' => (int) $appointmentCounts['today'],
+            'upcomingAppointments' => (int) $appointmentCounts['upcoming'],
+            'totalClients' => (int) $clientCounts['total'],
+            'clientsWithAnimals' => (int) $clientCounts['with_animals'],
+            'appointmentsByStatus' => array_map(
+                static fn (array $status): array => [
+                    'statut' => (string) $status['statut'],
+                    'total' => (int) $status['total'],
+                ],
+                $appointmentsByStatus
+            ),
+        ];
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function getRendezvous(): array
     {

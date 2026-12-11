@@ -53,6 +53,7 @@ $router->group('', function(Router $router) use ($app) {
 		new RoleMiddleware($app, ['Receptionniste']),
 	]);
 	$router->group('/admin', function(Router $router) {
+		$router->get('/dashboard', [ AdminController::class, 'dashboard' ]);
 		$router->get('/rendezvous', [ AdminController::class, 'rendezvous' ]);
 		$router->get('/statut', [ AdminController::class, 'statuts' ]);
 		$router->post('/rendezvous/update_statut', [ AdminController::class, 'updateStatut' ]);

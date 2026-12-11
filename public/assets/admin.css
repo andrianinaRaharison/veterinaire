@@ -2,6 +2,134 @@
     width: min(1400px, 100%);
 }
 
+.admin-dashboard {
+    display: grid;
+    gap: 24px;
+}
+
+.dashboard-stat-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dashboard-stat-card,
+.dashboard-panel {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #dfe9e5;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 14px 40px rgb(23 43 58 / 6%);
+}
+
+.dashboard-stat-label,
+.dashboard-stat-caption {
+    margin: 0;
+    color: #60717b;
+}
+
+.dashboard-stat-label {
+    font-size: 0.88rem;
+    font-weight: 650;
+}
+
+.dashboard-stat-value,
+.dashboard-client-count {
+    margin: 14px 0 6px;
+    color: #176f5d;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+}
+
+.dashboard-stat-caption {
+    font-size: 0.82rem;
+}
+
+.dashboard-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+    gap: 16px;
+}
+
+.dashboard-panel h2 {
+    margin: 0 0 22px;
+    font-size: 1.15rem;
+}
+
+.dashboard-status-list {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dashboard-status-heading,
+.dashboard-client-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.dashboard-status-heading {
+    margin-bottom: 8px;
+    color: #405660;
+    font-size: 0.9rem;
+}
+
+.dashboard-status-heading strong,
+.dashboard-client-detail strong {
+    color: #176f5d;
+}
+
+.dashboard-status-progress {
+    display: block;
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: #e8f4ef;
+    color: #23836d;
+    accent-color: #23836d;
+}
+
+.dashboard-status-progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: #e8f4ef;
+}
+
+.dashboard-status-progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: #23836d;
+}
+
+.dashboard-status-progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: #23836d;
+}
+
+.dashboard-clients-panel .dashboard-client-count {
+    margin-top: 0;
+}
+
+.dashboard-client-detail {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #edf2ef;
+    color: #405660;
+    font-size: 0.88rem;
+}
+
+.dashboard-empty {
+    margin: 0;
+    color: #60717b;
+}
+
 .admin-status-form {
     display: grid;
     min-width: 135px;
@@ -123,4 +251,25 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+}
+
+@media (max-width: 1000px) {
+    .dashboard-stat-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .dashboard-stat-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-stat-card,
+    .dashboard-panel {
+        padding: 20px 16px;
+    }
 }

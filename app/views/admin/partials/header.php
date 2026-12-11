@@ -2,6 +2,9 @@
 $authenticatedUser = is_array($authenticatedUser ?? null) ? $authenticatedUser : [];
 $roles = is_array($authenticatedUser['roles'] ?? null) ? $authenticatedUser['roles'] : [];
 $roleName = isset($roles[0]) && is_string($roles[0]) ? $roles[0] : 'admin';
+$subtitle = ($activeAdminPage ?? '') === 'dashboard'
+    ? 'Suivez en un coup d’œil les rendez-vous et les clients de la clinique.'
+    : 'Gérez le planning et les employés de la clinique.';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -29,7 +32,7 @@ $roleName = isset($roles[0]) && is_string($roles[0]) ? $roles[0] : 'admin';
                     </div>
                 </div>
                 <h1><?= htmlspecialchars($title ?? 'Administration', ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="subtitle">Gérez le planning et les employés de la clinique.</p>
+                <p class="subtitle"><?= htmlspecialchars($subtitle, ENT_QUOTES, 'UTF-8') ?></p>
             </header>
 
             <?php if (is_array($flash) && is_string($flash['message'] ?? null)): ?>

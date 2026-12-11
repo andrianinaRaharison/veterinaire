@@ -2,7 +2,7 @@
 $activeAdminPage = isset($activeAdminPage) && is_string($activeAdminPage) ? $activeAdminPage : '';
 ?>
 <aside class="sidebar admin-sidebar">
-    <a class="brand" href="/admin/rendezvous" aria-label="Administration de la clinique vétérinaire">
+    <a class="brand" href="/admin/dashboard" aria-label="Administration de la clinique vétérinaire">
         <span class="brand-mark" aria-hidden="true">V</span>
         <span class="brand-copy">
             <strong>Administration</strong>
@@ -12,6 +12,13 @@ $activeAdminPage = isset($activeAdminPage) && is_string($activeAdminPage) ? $act
 
     <p class="sidebar-label">Espace admin</p>
     <nav aria-label="Navigation d’administration">
+        <a
+            class="nav-link<?= $activeAdminPage === 'dashboard' ? ' active' : '' ?>"
+            href="/admin/dashboard"
+            <?= $activeAdminPage === 'dashboard' ? 'aria-current="page"' : '' ?>
+        >
+            Tableau de bord
+        </a>
         <a
             class="nav-link<?= $activeAdminPage === 'rendezvous' ? ' active' : '' ?>"
             href="/admin/rendezvous"

@@ -62,8 +62,8 @@ Pour initialiser une nouvelle base, exécutez à la racine du projet :
 
 ```bash
 sqlite3 database/veterinaire.sqlite < database/schema.sql
-sqlite3 database/veterinaire.sqlite < database/data.sql
 sqlite3 database/veterinaire.sqlite < database/rendezvous.sql
+sqlite3 database/veterinaire.sqlite < database/data.sql
 sqlite3 database/veterinaire.sqlite < database/admin.sql
 ```
 
@@ -90,7 +90,8 @@ Pour ajouter les rendez-vous à une base qui n'a pas encore cette table, exécut
 avec une colonne texte `statut`, appliquez une fois la migration
 `database/migrations/20261208_normalize_rendezvous_status.sql`, puis exécutez
 `database/rendezvous.sql`. La migration conserve les rendez-vous existants;
-le script d'initialisation ajoute les données de démonstration sans doublons.
+`database/data.sql` ajoute les rendez-vous de démonstration après la création
+des tables et des données de base.
 Le schéma et les données de démonstration sont conservés dans `database/`.
 Pour une base existante, exécutez `database/admin.sql` après la création des
 tables `statut` et `rendezvous`. Les comptes des employés sont stockés dans
