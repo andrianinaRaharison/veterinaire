@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS statut (
 );
 
 INSERT OR IGNORE INTO statut (nom_statut)
-VALUES ('Planifié'), ('Confirmé');
+VALUES ('Planifié'), ('Confirmé'), ('En cours');
 
 CREATE TABLE IF NOT EXISTS rendezvous (
     id_rendezvous INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -119,6 +119,20 @@ CREATE INDEX IF NOT EXISTS idx_rendezvous_veterinaire_date
     ON rendezvous (id_veterinaire, date_heure);
 
 ALTER TABLE rendezvous ADD COLUMN deleted_at DATETIME DEFAULT NULL;
+
+CREATE TABLE IF NOT EXISTS corbeille_action (
+    id_corbeille_action INTEGER PRIMARY KEY AUTOINCREMENT,
+    action TEXT NOT NULL,
+    entity_label TEXT NOT NULL,
+    record_id INTEGER NOT NULL,
+    record_label TEXT NOT NULL,
+    actor_id INTEGER DEFAULT NULL,
+    actor_name TEXT DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_corbeille_action_created
+    ON corbeille_action (created_at);
 
 CREATE TABLE IF NOT EXISTS statut_admin (
     id_statut_admin INTEGER PRIMARY KEY AUTOINCREMENT,

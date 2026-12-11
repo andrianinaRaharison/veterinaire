@@ -27,6 +27,17 @@ class AuthenticationMiddleware
 			return;
 		}
 
+		$statement = $this->app->db()->prepare(
+			'SELECT 1 FROM personne WHERE id_personne = :id AND deleted_at IS NULL'
+		);
+		$statement->execute([':id' => $user['id_personne']]);
+		if ($statement->fetchColumn() === false) {
+			AuthSession::logout();
+			$this->app->error(new RuntimeException('Le compte n’est plus actif.', 401));
+			$this->app->halt(401, $this->app->response()->getBody());
+			return;
+		}
+
 		$this->app->set('auth.user', $user);
 	}
 }

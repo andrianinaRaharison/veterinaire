@@ -43,4 +43,34 @@ class VeterinaireModel extends AbstractEntityModel
 
         return $statement->fetchAll(\PDO::FETCH_ASSOC);
     }
+
+    /** @return array<int, array<string, mixed>> */
+    public function getAll(): array
+    {
+        return $this->pdo->query(
+            'SELECT v.id_veterinaire, v.id_personne, v.specialite
+             FROM veterinaire v
+             JOIN personne p ON p.id_personne = v.id_personne
+             WHERE v.deleted_at IS NULL AND p.deleted_at IS NULL
+             ORDER BY v.id_veterinaire DESC'
+        )->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function getById(int $id): ?array
+    {
+        $this->validateId($id);
+        $statement = $this->pdo->prepare(
+            'SELECT v.id_veterinaire, v.id_personne, v.specialite
+             FROM veterinaire v
+             JOIN personne p ON p.id_personne = v.id_personne
+             WHERE v.id_veterinaire = :id
+               AND v.deleted_at IS NULL
+               AND p.deleted_at IS NULL'
+        );
+        $statement->execute([':id' => $id]);
+        $result = $statement->fetch(\PDO::FETCH_ASSOC);
+
+        return $result === false ? null : $result;
+    }
 }

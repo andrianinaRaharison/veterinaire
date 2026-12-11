@@ -4,7 +4,9 @@ $roles = is_array($authenticatedUser['roles'] ?? null) ? $authenticatedUser['rol
 $roleName = isset($roles[0]) && is_string($roles[0]) ? $roles[0] : 'admin';
 $subtitle = ($activeAdminPage ?? '') === 'dashboard'
     ? 'Suivez en un coup d’œil les rendez-vous et les clients de la clinique.'
-    : 'Gérez le planning et les employés de la clinique.';
+    : (($activeAdminPage ?? '') === 'corbeille'
+        ? 'Consultez les éléments supprimés, restaurez-les ou supprimez-les définitivement.'
+        : 'Gérez le planning et les employés de la clinique.');
 ?>
 <!DOCTYPE html>
 <html lang="fr">

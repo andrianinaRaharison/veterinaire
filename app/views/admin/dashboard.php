@@ -26,6 +26,22 @@ $number = static fn (int $value): string => number_format($value, 0, ',', ' ');
         </article>
     </div>
 
+    <section class="dashboard-alerts" aria-label="Alertes des rendez-vous">
+        <?php if ($dashboardStats['lateAppointments'] > 0): ?>
+            <div class="dashboard-alert" role="status">
+                <span class="dashboard-alert-icon" aria-hidden="true">!</span>
+                <div>
+                    <h2>Rendez-vous en retard</h2>
+                    <p><?= $number($dashboardStats['lateAppointments']) ?> rendez-vous en retard.</p>
+                    <p>Un rendez-vous apparaît ici 30 minutes après son heure prévue s’il n’est pas au statut « En cours ».</p>
+                    <a href="/admin/rendezvous/retard">Consulter les rendez-vous en retard</a>
+                </div>
+            </div>
+        <?php else: ?>
+            <p class="dashboard-empty" role="status">Aucun rendez-vous en retard.</p>
+        <?php endif; ?>
+    </section>
+
     <div class="dashboard-detail-grid">
         <section class="dashboard-panel" aria-labelledby="dashboard-status-title">
             <h2 id="dashboard-status-title">Rendez-vous par statut</h2>

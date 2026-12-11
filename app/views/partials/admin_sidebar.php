@@ -40,6 +40,13 @@ $activeAdminPage = isset($activeAdminPage) && is_string($activeAdminPage) ? $act
         >
             Statuts
         </a>
+        <a
+            class="nav-link<?= $activeAdminPage === 'corbeille' ? ' active' : '' ?>"
+            href="/admin/corbeille"
+            <?= $activeAdminPage === 'corbeille' ? 'aria-current="page"' : '' ?>
+        >
+            Corbeille
+        </a>
     </nav>
 
     <div class="sidebar-footer">

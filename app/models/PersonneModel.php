@@ -138,7 +138,8 @@ class PersonneModel extends AbstractEntityModel
         $statement = $this->pdo->prepare(
             'UPDATE personne
              SET nom = :nom, email = :email, telephone = :telephone
-             WHERE id_personne = :id_personne AND deleted_at IS NULL'
+             WHERE id_personne = :id_personne
+               AND deleted_at IS NULL'
         );
         $statement->execute([
             ':nom' => $nom,
@@ -186,7 +187,8 @@ class PersonneModel extends AbstractEntityModel
         $statement = $this->pdo->prepare(
             'UPDATE personne
              SET mot_de_passe = :mot_de_passe
-             WHERE id_personne = :id_personne AND deleted_at IS NULL'
+             WHERE id_personne = :id_personne
+               AND deleted_at IS NULL'
         );
         $statement->execute([
             ':mot_de_passe' => $passwordHash,

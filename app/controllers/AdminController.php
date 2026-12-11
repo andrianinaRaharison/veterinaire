@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\AdminModel;
+use app\models\TrashModel;
 use app\utils\AuthSession;
 use flight\Engine;
 use InvalidArgumentException;
@@ -14,11 +15,13 @@ class AdminController
 {
     protected Engine $app;
     protected AdminModel $adminModel;
+    protected TrashModel $trashModel;
 
     public function __construct(Engine $app)
     {
         $this->app = $app;
         $this->adminModel = new AdminModel($app->db());
+        $this->trashModel = new TrashModel($app->db());
     }
 
     public function rendezvous(): void
@@ -41,10 +44,53 @@ class AdminController
         $this->renderPage('Status', 'statuts');
     }
 
+    public function rendezvousEnRetard(): void
+    {
+        $this->renderPage('Status', 'statuts', true);
+    }
+
+    public function corbeille(): void
+    {
+        $this->renderPage('corbeille', 'corbeille');
+    }
+
+    public function restoreTrashItem(): void
+    {
+        [$actorId, $actorName] = $this->trashActor();
+        $this->handleMutation('/admin/corbeille', function () use ($actorId, $actorName): string {
+            $this->trashModel->restore(
+                $this->postedString('entity_type'),
+                $this->postedPositiveInteger('record_id'),
+                $actorId,
+                $actorName
+            );
+
+            return 'L’élément a été restauré.';
+        });
+    }
+
+    public function permanentlyDeleteTrashItem(): void
+    {
+        [$actorId, $actorName] = $this->trashActor();
+        $this->handleMutation('/admin/corbeille', function () use ($actorId, $actorName): string {
+            if (!$this->trashModel->permanentlyDelete(
+                $this->postedString('entity_type'),
+                $this->postedPositiveInteger('record_id'),
+                $actorId,
+                $actorName
+            )) {
+                throw new InvalidArgumentException('Élément introuvable.');
+            }
+
+            return 'L’élément a été supprimé définitivement.';
+        });
+    }
+
     public function updateStatut(): void
     {
-        $redirectPage = ($_POST['return_to'] ?? null) === '/admin/statut'
-            ? '/admin/statut'
+        $returnTo = $_POST['return_to'] ?? null;
+        $redirectPage = in_array($returnTo, ['/admin/statut', '/admin/rendezvous/retard'], true)
+            ? $returnTo
             : '/admin/rendezvous';
         $this->handleMutation($redirectPage . '#statuts', function (): string {
             if (!$this->adminModel->updateRendezvousStatut(
@@ -118,7 +164,7 @@ class AdminController
         });
     }
 
-    private function renderPage(string $view, string $activePage): void
+    private function renderPage(string $view, string $activePage, bool $lateAppointmentsOnly = false): void
     {
         try {
             $flash = $_SESSION['admin.flash'] ?? null;
@@ -128,7 +174,8 @@ class AdminController
                 'title' => match ($activePage) {
                     'dashboard' => 'Tableau de bord',
                     'employes' => 'Gestion des employés',
-                    'statuts' => 'Gestion des statuts',
+                    'statuts' => $lateAppointmentsOnly ? 'Rendez-vous en retard' : 'Gestion des statuts',
+                    'corbeille' => 'Corbeille et restauration',
                     default => 'Rendez-vous à venir',
                 },
                 'activeAdminPage' => $activePage,
@@ -144,10 +191,29 @@ class AdminController
                 $viewData['rendezvous'] = $this->adminModel->getRendezvous();
                 $viewData['statuts'] = $this->adminModel->getStatuts();
             } elseif ($activePage === 'statuts') {
-                $viewData['rendezvous'] = $this->adminModel->getRendezvous();
+                $viewData['rendezvous'] = $this->adminModel->getRendezvous($lateAppointmentsOnly);
                 $viewData['statuts'] = $this->adminModel->getStatuts();
+                $viewData['lateAppointmentsOnly'] = $lateAppointmentsOnly;
             } elseif ($activePage === 'employes') {
                 $viewData['employes'] = $this->adminModel->getEmployes();
+            } elseif ($activePage === 'corbeille') {
+                $trashTypes = $this->trashModel->getEntityTypes();
+                $requestedType = $_GET['type'] ?? '';
+                $filterError = null;
+                if (
+                    !is_string($requestedType)
+                    || ($requestedType !== '' && !array_key_exists($requestedType, $trashTypes))
+                ) {
+                    $filterError = 'Le type de filtre demandé est invalide.';
+                    $requestedType = '';
+                }
+                $viewData['trashTypes'] = $trashTypes;
+                $viewData['trashType'] = $requestedType;
+                $viewData['trashFilterError'] = $filterError;
+                $viewData['trashItems'] = $this->trashModel->getDeletedItems(
+                    $requestedType === '' ? null : $requestedType
+                );
+                $viewData['trashActions'] = $this->trashModel->getRecentActions();
             }
 
             $this->app->render('admin/' . $view, $viewData);
@@ -207,6 +273,24 @@ class AdminController
         }
 
         return $value;
+    }
+
+    /** @return array{int, string} */
+    private function trashActor(): array
+    {
+        $user = $this->app->get('auth.user');
+        $actorId = is_array($user)
+            ? filter_var($user['id_personne'] ?? null, FILTER_VALIDATE_INT)
+            : false;
+        if ($actorId === false || $actorId < 1) {
+            throw new InvalidArgumentException('Utilisateur administrateur introuvable.');
+        }
+
+        $actorName = is_array($user) && is_string($user['nom'] ?? null)
+            ? trim($user['nom'])
+            : '';
+
+        return [$actorId, $actorName !== '' ? $actorName : 'Administrateur #' . $actorId];
     }
 
     private function redirectWithFlash(string $message, string $type, string $path): void

@@ -91,13 +91,10 @@ class InscriptionClientModel
                     $insertRaceStatement->execute([':nom' => $race]);
                     $raceId = (int) $this->pdo->lastInsertId();
                 } else {
-                    $raceId = (int) $existingRace['id_race'];
                     if ($existingRace['deleted_at'] !== null) {
-                        $restoreRaceStatement = $this->pdo->prepare(
-                            'UPDATE race SET deleted_at = NULL WHERE id_race = :id_race'
-                        );
-                        $restoreRaceStatement->execute([':id_race' => $raceId]);
+                        throw new InvalidArgumentException('Cette race est dans la corbeille et doit être restaurée par un administrateur.');
                     }
+                    $raceId = (int) $existingRace['id_race'];
                 }
             }
 

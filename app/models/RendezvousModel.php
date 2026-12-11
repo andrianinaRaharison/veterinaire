@@ -67,7 +67,6 @@ class RendezvousModel extends AbstractEntityModel
              JOIN statut ON statut.id_statut = rv.id_statut
              JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire AND v.deleted_at IS NULL
              JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
-                 AND veterinaire.deleted_at IS NULL
              WHERE EXISTS (
                  SELECT 1
                  FROM proprietaire_animal pa
@@ -105,7 +104,16 @@ class RendezvousModel extends AbstractEntityModel
         string $date_heure,
         int $id_statut
     ): int {
-        $this->validateReference('SELECT 1 FROM veterinaire WHERE id_veterinaire = :id AND deleted_at IS NULL', $id_veterinaire, 'Vétérinaire');
+        $this->validateReference(
+            'SELECT 1
+             FROM veterinaire v
+             JOIN personne p ON p.id_personne = v.id_personne
+             WHERE v.id_veterinaire = :id
+               AND v.deleted_at IS NULL
+               AND p.deleted_at IS NULL',
+            $id_veterinaire,
+            'Vétérinaire'
+        );
         $this->validateReference('SELECT 1 FROM animal WHERE id_animal = :id AND deleted_at IS NULL', $id_animal, 'Animal');
         $this->validateReference('SELECT 1 FROM statut WHERE id_statut = :id', $id_statut, 'Statut');
         $date_heure = $this->normalizeDateTime($date_heure);
@@ -210,7 +218,12 @@ class RendezvousModel extends AbstractEntityModel
             $this->validateId($id_veterinaire_actuel);
         }
         $this->validateReference(
-            'SELECT 1 FROM veterinaire WHERE id_veterinaire = :id AND deleted_at IS NULL',
+            'SELECT 1
+             FROM veterinaire v
+             JOIN personne p ON p.id_personne = v.id_personne
+             WHERE v.id_veterinaire = :id
+               AND v.deleted_at IS NULL
+               AND p.deleted_at IS NULL',
             $nouveau_id_veterinaire,
             'Vétérinaire'
         );

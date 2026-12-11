@@ -222,7 +222,15 @@ class AnimalModel extends AbstractEntityModel
             } elseif (filter_var($values[':id_race'], FILTER_VALIDATE_INT) === false || (int) $values[':id_race'] <= 0) {
                 throw new InvalidArgumentException('Identifiant de race invalide.');
             } else {
-                $values[':id_race'] = (int) $values[':id_race'];
+                $raceId = (int) $values[':id_race'];
+                $statement = $this->pdo->prepare(
+                    'SELECT 1 FROM race WHERE id_race = :id_race AND deleted_at IS NULL'
+                );
+                $statement->execute([':id_race' => $raceId]);
+                if ($statement->fetchColumn() === false) {
+                    throw new InvalidArgumentException('Race introuvable.');
+                }
+                $values[':id_race'] = $raceId;
             }
         }
 
