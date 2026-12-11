@@ -198,6 +198,14 @@ class AdminModel extends AbstractEntityModel
             if ($role === 'Veterinaire') {
                 $this->ensureVeterinarianRecord($id_personne);
             }
+            if ($currentRole !== $role) {
+                (new AuditLogModel($this->pdo))->recordRoleChange(
+                    $id_personne,
+                    $actorId,
+                    $currentRole,
+                    $role
+                );
+            }
 
             return true;
         });

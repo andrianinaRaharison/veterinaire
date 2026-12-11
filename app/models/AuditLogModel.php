@@ -35,4 +35,38 @@ class AuditLogModel
             ':id_cible' => $entityId,
         ]);
     }
+
+    public function recordRoleChange(
+        int $personId,
+        ?int $actorId,
+        string $previousRole,
+        string $newRole
+    ): void {
+        if (
+            $personId <= 0
+            || ($actorId !== null && $actorId <= 0)
+            || trim($previousRole) === ''
+            || trim($newRole) === ''
+            || $previousRole === $newRole
+        ) {
+            throw new InvalidArgumentException('Données de changement de rôle invalides.');
+        }
+
+        $statement = $this->pdo->prepare(
+            "INSERT INTO audit_log (
+                action,
+                id_utilisateur,
+                entite_cible,
+                id_cible,
+                role_precedent,
+                role_nouveau
+             ) VALUES ('role_changed', :id_utilisateur, 'personne', :id_cible, :role_precedent, :role_nouveau)"
+        );
+        $statement->execute([
+            ':id_utilisateur' => $actorId,
+            ':id_cible' => $personId,
+            ':role_precedent' => $previousRole,
+            ':role_nouveau' => $newRole,
+        ]);
+    }
 }

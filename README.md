@@ -92,6 +92,13 @@ créez la table du journal avec la migration :
 sqlite3 database/veterinaire.sqlite < database/migrations/20261211_create_audit_log.sql
 ```
 
+Pour journaliser les changements de rôle dans une base qui possède déjà
+`audit_log`, ajoutez les colonnes des rôles précédent et nouveau :
+
+```bash
+sqlite3 database/veterinaire.sqlite < database/migrations/20261211_add_role_change_audit_fields.sql
+```
+
 Pour ajouter les rendez-vous à une base qui n'a pas encore cette table, exécutez
 `database/rendezvous.sql`. Si elle contient déjà l'ancienne table `rendezvous`
 avec une colonne texte `statut`, appliquez une fois la migration

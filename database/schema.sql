@@ -23,6 +23,8 @@ CREATE TABLE audit_log (
     entite_cible TEXT DEFAULT NULL,
     id_cible INTEGER DEFAULT NULL,
     adresse_ip TEXT DEFAULT NULL,
+    role_precedent TEXT DEFAULT NULL,
+    role_nouveau TEXT DEFAULT NULL,
     date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_audit_log_utilisateur
         FOREIGN KEY (id_utilisateur) REFERENCES personne(id_personne) ON DELETE SET NULL
