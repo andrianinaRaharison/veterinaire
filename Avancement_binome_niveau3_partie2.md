@@ -36,9 +36,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 1 | Corbeille et restauration | En cours | — |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | En cours | — |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -49,19 +49,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | ETU 2 |
+| Restauration d'un élément | [x] | 11/12/2026 | ETU 2 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | ETU 2 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | ETU 2 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Restaurer seulement l'élément choisi ; restaurer les liens séparément évite de réactiver des données sans action explicite.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Oui, après 30 jours. La purge doit être planifiée quotidiennement par cron sur l'hôte.
 
 ---
 
@@ -69,21 +69,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [ ] | — | Hors périmètre |
+| Alerte de commandes en retard | [ ] | — | Hors périmètre |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 2 |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : Hors périmètre : aucun stock dans le schéma.
+- Critère d'une commande en retard : Hors périmètre : pas de commandes ; les rendez-vous sont signalés 30 minutes après l'heure prévue s'ils ne sont pas « En cours ».
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Non applicable : le schéma ne contient pas de stock.
 ```
 
 ---
@@ -92,15 +92,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | ETU 2 |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | — | Reconnexion testée sur le même navigateur |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Un fichier PHP par langue (`app/lang/fr.php` et `app/lang/mg.php`) : les textes restent séparés du code des vues.
 
 ---
 
@@ -165,11 +165,13 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Copilot (IA) | Corbeille, restauration et purge | Tests SQLite, routes et lint PHP | Cron et refus HTTP non-admin restent à vérifier |
+| 2 | Copilot (IA) | Alerte de rendez-vous en retard | Tests aux seuils 29/30/31 min et routes | Stock et commandes laissés hors périmètre |
+| 3 | Copilot (IA) | Préférences, français et malgache | Tests SQLite et parcours navigateur après reconnexion | Autre navigateur et relecture malgache à vérifier |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+L'IA a d'abord supposé libres les ports 8000 et 8081 ; le refus d'écoute l'a révélé, puis un port libre a été choisi.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
