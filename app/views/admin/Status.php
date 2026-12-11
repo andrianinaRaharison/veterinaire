@@ -1,10 +1,16 @@
 <?php require __DIR__ . '/partials/header.php'; ?>
 <section class="appointments-section" id="statuts" aria-labelledby="statuses-title">
-    <h2 id="statuses-title">Gestion des statuts des rendez-vous</h2>
+    <h2 id="statuses-title"><?= $lateAppointmentsOnly ? 'Rendez-vous en retard' : 'Gestion des statuts des rendez-vous' ?></h2>
     <?php if (empty($rendezvous)): ?>
         <div class="empty-state">
-            <h3>Aucun rendez-vous à venir</h3>
-            <p>Les prochains rendez-vous apparaîtront ici pour permettre la mise à jour de leur statut.</p>
+            <?php if ($lateAppointmentsOnly): ?>
+                <h3>Aucun rendez-vous en retard</h3>
+                <p>Les rendez-vous non passés au statut « En cours » plus de 30 minutes après l’heure prévue apparaîtront ici.</p>
+                <a href="/admin/statut">Voir tous les statuts</a>
+            <?php else: ?>
+                <h3>Aucun rendez-vous à venir</h3>
+                <p>Les prochains rendez-vous apparaîtront ici pour permettre la mise à jour de leur statut.</p>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -27,7 +33,7 @@
                                 <form class="admin-status-form" method="post" action="/admin/rendezvous/update_statut">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
-                                    <input type="hidden" name="return_to" value="/admin/statut">
+                                    <input type="hidden" name="return_to" value="<?= $lateAppointmentsOnly ? '/admin/rendezvous/retard' : '/admin/statut' ?>">
                                     <label class="visually-hidden" for="status-<?= (int) $appointment['id_rendezvous'] ?>">Statut du rendez-vous</label>
                                     <select id="status-<?= (int) $appointment['id_rendezvous'] ?>" name="id_statut_admin" required>
                                         <?php foreach ($statuts as $statut): ?>

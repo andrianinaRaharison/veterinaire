@@ -23,6 +23,43 @@
     box-shadow: 0 14px 40px rgb(23 43 58 / 6%);
 }
 
+.dashboard-alerts {
+    min-width: 0;
+}
+
+.dashboard-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 1px solid #d78a28;
+    border-radius: 12px;
+    background: #fff8e9;
+    color: #462e0a;
+}
+
+.dashboard-alert-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+.dashboard-alert h2,
+.dashboard-alert p {
+    margin: 0 0 8px;
+}
+
+.dashboard-alert a {
+    color: #174f75;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+
 .dashboard-stat-label,
 .dashboard-stat-caption {
     margin: 0;

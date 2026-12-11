@@ -43,6 +43,16 @@ stockage. Ces fiches sont distinctes des comptes de connexion de la table
 `personne`. Aucun compte administrateur par défaut n'est créé : attribuez le
 rôle `admin` à un compte de confiance existant après initialisation.
 
+Le tableau de bord affiche les rendez-vous en retard : ils apparaissent 30
+minutes après l'heure prévue s'ils ne sont pas au statut `En cours`. La liste
+filtrée et modifiable est accessible à `/admin/rendezvous/retard`.
+Pour une base existante, après la création des tables `statut` et
+`statut_admin`, ajoutez ce statut avec :
+
+```bash
+sqlite3 database/veterinaire.sqlite < database/migrations/20261211_add_en_cours_status.sql
+```
+
 ## Middlewares
 
 Flight applique `SecurityHeadersMiddleware` à toutes les routes.

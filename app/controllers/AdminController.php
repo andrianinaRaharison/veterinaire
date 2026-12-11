@@ -43,6 +43,11 @@ class AdminController
         $this->renderPage('Status', 'statuts');
     }
 
+    public function rendezvousEnRetard(): void
+    {
+        $this->renderPage('Status', 'statuts', true);
+    }
+
     public function corbeille(): void
     {
         $this->renderPage('corbeille', 'corbeille');
@@ -82,8 +87,9 @@ class AdminController
 
     public function updateStatut(): void
     {
-        $redirectPage = ($_POST['return_to'] ?? null) === '/admin/statut'
-            ? '/admin/statut'
+        $returnTo = $_POST['return_to'] ?? null;
+        $redirectPage = in_array($returnTo, ['/admin/statut', '/admin/rendezvous/retard'], true)
+            ? $returnTo
             : '/admin/rendezvous';
         $this->handleMutation($redirectPage . '#statuts', function (): string {
             if (!$this->adminModel->updateRendezvousStatut(
@@ -150,7 +156,7 @@ class AdminController
         });
     }
 
-    private function renderPage(string $view, string $activePage): void
+    private function renderPage(string $view, string $activePage, bool $lateAppointmentsOnly = false): void
     {
         try {
             $flash = $_SESSION['admin.flash'] ?? null;
@@ -160,7 +166,7 @@ class AdminController
                 'title' => match ($activePage) {
                     'dashboard' => 'Tableau de bord',
                     'employes' => 'Gestion des employés',
-                    'statuts' => 'Gestion des statuts',
+                    'statuts' => $lateAppointmentsOnly ? 'Rendez-vous en retard' : 'Gestion des statuts',
                     'corbeille' => 'Corbeille et restauration',
                     default => 'Rendez-vous à venir',
                 },
@@ -177,8 +183,9 @@ class AdminController
                 $viewData['rendezvous'] = $this->adminModel->getRendezvous();
                 $viewData['statuts'] = $this->adminModel->getStatuts();
             } elseif ($activePage === 'statuts') {
-                $viewData['rendezvous'] = $this->adminModel->getRendezvous();
+                $viewData['rendezvous'] = $this->adminModel->getRendezvous($lateAppointmentsOnly);
                 $viewData['statuts'] = $this->adminModel->getStatuts();
+                $viewData['lateAppointmentsOnly'] = $lateAppointmentsOnly;
             } elseif ($activePage === 'employes') {
                 $viewData['employes'] = $this->adminModel->getEmployes();
             } elseif ($activePage === 'corbeille') {

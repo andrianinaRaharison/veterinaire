@@ -14,6 +14,7 @@ class AdminModel extends AbstractEntityModel
      *     totalAppointments: int,
      *     todayAppointments: int,
      *     upcomingAppointments: int,
+     *     lateAppointments: int,
      *     totalClients: int,
      *     clientsWithAnimals: int,
      *     appointmentsByStatus: array<int, array{statut: string, total: int}>
@@ -24,11 +25,19 @@ class AdminModel extends AbstractEntityModel
         $appointmentCounts = $this->pdo->query(
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(CASE WHEN date(date_heure) = date('now') THEN 1 ELSE 0 END), 0) AS today,
-                    COALESCE(SUM(CASE WHEN datetime(date_heure) >= datetime('now') THEN 1 ELSE 0 END), 0) AS upcoming
+                    COALESCE(SUM(CASE WHEN datetime(date_heure) >= datetime('now') THEN 1 ELSE 0 END), 0) AS upcoming,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN datetime(date_heure) <= datetime('now', '-30 minutes')
+                             AND s.nom_statut != 'En cours' THEN 1
+                            ELSE 0
+                        END
+                    ), 0) AS late
              FROM rendezvous rv
              JOIN animal a ON a.id_animal = rv.id_animal
              JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
              JOIN personne p ON p.id_personne = v.id_personne
+             JOIN statut s ON s.id_statut = rv.id_statut
              WHERE rv.deleted_at IS NULL
                AND a.deleted_at IS NULL
                AND v.deleted_at IS NULL
@@ -71,6 +80,7 @@ class AdminModel extends AbstractEntityModel
             'totalAppointments' => (int) $appointmentCounts['total'],
             'todayAppointments' => (int) $appointmentCounts['today'],
             'upcomingAppointments' => (int) $appointmentCounts['upcoming'],
+            'lateAppointments' => (int) $appointmentCounts['late'],
             'totalClients' => (int) $clientCounts['total'],
             'clientsWithAnimals' => (int) $clientCounts['with_animals'],
             'appointmentsByStatus' => array_map(
@@ -84,9 +94,14 @@ class AdminModel extends AbstractEntityModel
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function getRendezvous(): array
+    public function getRendezvous(bool $lateOnly = false): array
     {
-        return $this->pdo->query(
+        $timeFilter = $lateOnly
+            ? "AND datetime(rv.date_heure) <= datetime('now', '-30 minutes')
+               AND s.nom_statut != 'En cours'"
+            : "AND datetime(rv.date_heure) >= datetime('now')";
+
+        $statement = $this->pdo->query(
             "SELECT rv.id_rendezvous, rv.date_heure, rv.id_statut,
                     sa.id_statut_admin, s.nom_statut AS statut,
                     a.nom AS nom_animal, a.poids,
@@ -117,9 +132,11 @@ class AdminModel extends AbstractEntityModel
                AND a.deleted_at IS NULL
                AND v.deleted_at IS NULL
                AND veterinaire.deleted_at IS NULL
-               AND datetime(rv.date_heure) >= datetime('now')
+               {$timeFilter}
              ORDER BY datetime(rv.date_heure), rv.id_rendezvous"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        );
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function addEmploye(

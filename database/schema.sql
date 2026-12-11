@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS statut (
 );
 
 INSERT OR IGNORE INTO statut (nom_statut)
-VALUES ('Planifié'), ('Confirmé');
+VALUES ('Planifié'), ('Confirmé'), ('En cours');
 
 CREATE TABLE IF NOT EXISTS rendezvous (
     id_rendezvous INTEGER PRIMARY KEY AUTOINCREMENT,
