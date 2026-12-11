@@ -51,7 +51,12 @@ class AuthenticationController
 		}
 
 		try {
-			$user = $this->personneModel->authenticate($email, $password);
+			$ipAddress = $_SERVER['REMOTE_ADDR'] ?? null;
+			$user = $this->personneModel->authenticate(
+				$email,
+				$password,
+				is_string($ipAddress) ? $ipAddress : null
+			);
 			if ($user === null) {
 				$this->renderLogin('Adresse e-mail ou mot de passe incorrect.', $email, 401);
 				return;

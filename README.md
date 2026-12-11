@@ -85,6 +85,13 @@ sqlite3 database/veterinaire.sqlite < database/migrations/20261208_add_personne_
 
 Cette migration attribue le rôle `Veterinaire` aux personnes présentes dans la
 table `veterinaire` et `Visiteur` aux autres comptes existants.
+Pour enregistrer les tentatives de connexion échouées dans une base existante,
+créez la table du journal avec la migration :
+
+```bash
+sqlite3 database/veterinaire.sqlite < database/migrations/20261211_create_audit_log.sql
+```
+
 Pour ajouter les rendez-vous à une base qui n'a pas encore cette table, exécutez
 `database/rendezvous.sql`. Si elle contient déjà l'ancienne table `rendezvous`
 avec une colonne texte `statut`, appliquez une fois la migration

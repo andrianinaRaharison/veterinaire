@@ -15,7 +15,7 @@ class PersonneModel extends AbstractEntityModel
     protected const HIDDEN_FIELDS = ['mot_de_passe'];
 
     /** @return array<string, mixed>|null */
-    public function authenticate(string $email, string $password): ?array
+    public function authenticate(string $email, string $password, ?string $ipAddress = null): ?array
     {
         $statement = $this->pdo->prepare(
             'SELECT p.id_personne, p.nom, p.email, p.mot_de_passe, r.libelle AS role
@@ -28,6 +28,11 @@ class PersonneModel extends AbstractEntityModel
         $user = $statement->fetch(\PDO::FETCH_ASSOC);
 
         if ($user === false || !password_verify($password, (string) $user['mot_de_passe'])) {
+            $this->recordFailedLogin(
+                $user === false ? null : (int) $user['id_personne'],
+                $ipAddress
+            );
+
             return null;
         }
 
@@ -41,6 +46,23 @@ class PersonneModel extends AbstractEntityModel
             'email' => (string) $user['email'],
             'roles' => [$user['role']],
         ];
+    }
+
+    private function recordFailedLogin(?int $idPersonne, ?string $ipAddress): void
+    {
+        if ($ipAddress !== null && filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+            $ipAddress = null;
+        }
+
+        $statement = $this->pdo->prepare(
+            "INSERT INTO audit_log (action, id_utilisateur, entite_cible, id_cible, adresse_ip)
+             VALUES ('login_failed', :id_utilisateur, 'personne', :id_cible, :adresse_ip)"
+        );
+        $statement->execute([
+            ':id_utilisateur' => $idPersonne,
+            ':id_cible' => $idPersonne,
+            ':adresse_ip' => $ipAddress,
+        ]);
     }
 
     /** @return array{id_personne: int, nom: string, email: string, telephone: ?string}|null */
