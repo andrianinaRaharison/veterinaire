@@ -1,41 +1,41 @@
 <?php require __DIR__ . '/partials/header.php'; ?>
 <section class="appointments-section" aria-labelledby="trash-items-title">
-    <h2 id="trash-items-title">Éléments supprimés</h2>
-    <p>La restauration porte uniquement sur l’élément choisi : restaurez séparément ses éléments liés s’ils doivent redevenir actifs.</p>
+    <h2 id="trash-items-title"><?= htmlspecialchars(app_translate('admin.trash_items'), ENT_QUOTES, 'UTF-8') ?></h2>
+    <p><?= htmlspecialchars(app_translate('admin.trash_restore_rule'), ENT_QUOTES, 'UTF-8') ?></p>
     <?php if (is_string($trashFilterError ?? null)): ?>
         <p class="appointment-notice is-error" role="alert"><?= htmlspecialchars($trashFilterError, ENT_QUOTES, 'UTF-8') ?></p>
     <?php endif; ?>
     <form method="get" action="/admin/corbeille">
-        <label for="trash-type-filter">Filtrer par type</label>
+        <label for="trash-type-filter"><?= htmlspecialchars(app_translate('admin.trash_filter_type'), ENT_QUOTES, 'UTF-8') ?></label>
         <select id="trash-type-filter" name="type">
-            <option value="">Tous les types</option>
+            <option value=""><?= htmlspecialchars(app_translate('admin.trash_all_types'), ENT_QUOTES, 'UTF-8') ?></option>
             <?php foreach ($trashTypes as $type => $label): ?>
                 <option value="<?= htmlspecialchars((string) $type, ENT_QUOTES, 'UTF-8') ?>" <?= $trashType === $type ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $label, ENT_QUOTES, 'UTF-8') ?>
                 </option>
             <?php endforeach; ?>
         </select>
-        <button type="submit">Filtrer</button>
+        <button type="submit"><?= htmlspecialchars(app_translate('common.filter'), ENT_QUOTES, 'UTF-8') ?></button>
         <?php if ($trashType !== ''): ?>
-            <a href="/admin/corbeille">Effacer le filtre</a>
+            <a href="/admin/corbeille"><?= htmlspecialchars(app_translate('common.clear'), ENT_QUOTES, 'UTF-8') ?></a>
         <?php endif; ?>
     </form>
-    <p>Les éléments sont purgés automatiquement après 30 jours. Les dépendances déjà dans la corbeille sont supprimées avec leur élément parent ; une dépendance active bloque l’opération.</p>
+    <p><?= htmlspecialchars(app_translate('admin.trash_purge_rule'), ENT_QUOTES, 'UTF-8') ?></p>
     <?php if (empty($trashItems)): ?>
         <div class="empty-state">
-            <h3>La corbeille est vide</h3>
-            <p>Les éléments supprimés apparaîtront ici.</p>
+            <h3><?= htmlspecialchars(app_translate('admin.trash_empty'), ENT_QUOTES, 'UTF-8') ?></h3>
+            <p><?= htmlspecialchars(app_translate('admin.trash_empty_hint'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="appointments-table">
                 <thead>
                     <tr>
-                        <th>Type</th>
-                        <th>Élément</th>
-                        <th>Supprimé le</th>
-                        <th>Purge prévue</th>
-                        <th>Actions</th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.column_type'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.column_item'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.deleted_at'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.purge_at'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.actions'), ENT_QUOTES, 'UTF-8') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -54,7 +54,7 @@
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="entity_type" value="<?= htmlspecialchars((string) $item['entity_type'], ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="record_id" value="<?= (int) $item['record_id'] ?>">
-                                    <button type="submit">Restaurer</button>
+                                    <button type="submit"><?= htmlspecialchars(app_translate('admin.trash.restore'), ENT_QUOTES, 'UTF-8') ?></button>
                                 </form>
                                 <form
                                     method="post"
@@ -64,7 +64,7 @@
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="entity_type" value="<?= htmlspecialchars((string) $item['entity_type'], ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="record_id" value="<?= (int) $item['record_id'] ?>">
-                                    <button class="danger-button" type="submit">Supprimer définitivement</button>
+                                    <button class="danger-button" type="submit"><?= htmlspecialchars(app_translate('admin.trash.delete_forever'), ENT_QUOTES, 'UTF-8') ?></button>
                                 </form>
                             </td>
                         </tr>
@@ -76,21 +76,21 @@
 </section>
 
 <section class="appointments-section" aria-labelledby="trash-actions-title">
-    <h2 id="trash-actions-title">Journal de la corbeille</h2>
+    <h2 id="trash-actions-title"><?= htmlspecialchars(app_translate('admin.trash_journal'), ENT_QUOTES, 'UTF-8') ?></h2>
     <?php if (empty($trashActions)): ?>
         <div class="empty-state">
-            <h3>Aucune action enregistrée</h3>
-            <p>Les restaurations et suppressions définitives seront consignées ici.</p>
+            <h3><?= htmlspecialchars(app_translate('admin.no_actions'), ENT_QUOTES, 'UTF-8') ?></h3>
+            <p><?= htmlspecialchars(app_translate('admin.actions_hint'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="appointments-table">
                 <thead>
                     <tr>
-                        <th>Action</th>
-                        <th>Élément</th>
-                        <th>Utilisateur</th>
-                        <th>Date</th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.action'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.column_item'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.user'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('admin.trash.date'), ENT_QUOTES, 'UTF-8') ?></th>
                     </tr>
                 </thead>
                 <tbody>

@@ -7,24 +7,24 @@ $pastRendezvous = is_array($pastRendezvous ?? null) ? $pastRendezvous : [];
 $appointmentGroups = [
     [
         'id' => 'upcoming-appointments',
-        'title' => 'Prochains rendez-vous',
+        'title' => app_translate('client.upcoming'),
         'appointments' => $upcomingRendezvous,
-        'empty' => 'Vous n’avez pas de rendez-vous à venir.',
+        'empty' => app_translate('client.no_upcoming'),
     ],
     [
         'id' => 'past-appointments',
-        'title' => 'Historique',
+        'title' => app_translate('client.history'),
         'appointments' => $pastRendezvous,
-        'empty' => 'Vos rendez-vous passés apparaîtront ici.',
+        'empty' => app_translate('client.no_history'),
     ],
 ];
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(app_locale(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($title ?? 'Mes rendez-vous', ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars(app_translate('client.appointments_title'), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/assets/animals.css">
     <link rel="stylesheet" href="/assets/client.css">
 </head>
@@ -38,29 +38,29 @@ $appointmentGroups = [
         <main class="page client-page">
             <header class="page-header">
                 <div class="page-header-topline">
-                    <p class="eyebrow">Espace client</p>
+                    <p class="eyebrow"><?= htmlspecialchars(app_translate('client.area'), ENT_QUOTES, 'UTF-8') ?></p>
                     <div class="page-header-actions">
-                        <span class="role-badge">Rôle : <?= htmlspecialchars($authenticatedRole, ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="role-badge"><?= htmlspecialchars(app_translate('common.role'), ENT_QUOTES, 'UTF-8') ?> : <?= htmlspecialchars(app_translate_role($authenticatedRole), ENT_QUOTES, 'UTF-8') ?></span>
                         <form method="post" action="/deconnexion">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                            <button class="logout-button" type="submit">Se déconnecter</button>
+                            <button class="logout-button" type="submit"><?= htmlspecialchars(app_translate('common.logout'), ENT_QUOTES, 'UTF-8') ?></button>
                         </form>
                     </div>
                 </div>
-                <h1><?= htmlspecialchars($title ?? 'Mes rendez-vous', ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="subtitle">Consultez les rendez-vous de vos animaux et leur statut.</p>
+                <h1><?= htmlspecialchars(app_translate('client.appointments_title'), ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="subtitle"><?= htmlspecialchars(app_translate('client.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
             </header>
 
-            <section class="client-summary" aria-label="Résumé des rendez-vous">
+            <section class="client-summary" aria-label="<?= htmlspecialchars(app_translate('client.appointments_title'), ENT_QUOTES, 'UTF-8') ?>">
                 <article class="client-summary-card">
-                    <p class="client-summary-label">À venir</p>
+                    <p class="client-summary-label"><?= htmlspecialchars(app_translate('client.upcoming'), ENT_QUOTES, 'UTF-8') ?></p>
                     <p class="client-summary-value"><?= count($upcomingRendezvous) ?></p>
-                    <p class="client-summary-caption">rendez-vous programmés</p>
+                    <p class="client-summary-caption"><?= htmlspecialchars(app_translate('client.scheduled'), ENT_QUOTES, 'UTF-8') ?></p>
                 </article>
                 <article class="client-summary-card">
-                    <p class="client-summary-label">Historique</p>
+                    <p class="client-summary-label"><?= htmlspecialchars(app_translate('client.history'), ENT_QUOTES, 'UTF-8') ?></p>
                     <p class="client-summary-value"><?= count($pastRendezvous) ?></p>
-                    <p class="client-summary-caption">rendez-vous passés</p>
+                    <p class="client-summary-caption"><?= htmlspecialchars(app_translate('client.past'), ENT_QUOTES, 'UTF-8') ?></p>
                 </article>
             </section>
 
@@ -76,10 +76,10 @@ $appointmentGroups = [
                             <table class="client-appointments-table">
                                 <thead>
                                     <tr>
-                                        <th>Date et heure</th>
-                                        <th>Animal</th>
-                                        <th>Vétérinaire</th>
-                                        <th>Statut</th>
+                                        <th><?= htmlspecialchars(app_translate('common.date_time'), ENT_QUOTES, 'UTF-8') ?></th>
+                                        <th><?= htmlspecialchars(app_translate('common.animal'), ENT_QUOTES, 'UTF-8') ?></th>
+                                        <th><?= htmlspecialchars(app_translate('common.veterinarian'), ENT_QUOTES, 'UTF-8') ?></th>
+                                        <th><?= htmlspecialchars(app_translate('common.status'), ENT_QUOTES, 'UTF-8') ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -91,7 +91,7 @@ $appointmentGroups = [
                                                 <span class="client-animal-species"><?= htmlspecialchars((string) $appointment['espece'], ENT_QUOTES, 'UTF-8') ?></span>
                                             </td>
                                             <td><?= htmlspecialchars((string) $appointment['nom_veterinaire'], ENT_QUOTES, 'UTF-8') ?></td>
-                                            <td><span class="client-appointment-status"><?= htmlspecialchars((string) $appointment['statut'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                                            <td><span class="client-appointment-status"><?= htmlspecialchars(app_translate_status((string) $appointment['statut']), ENT_QUOTES, 'UTF-8') ?></span></td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>

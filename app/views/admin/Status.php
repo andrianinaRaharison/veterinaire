@@ -1,15 +1,15 @@
 <?php require __DIR__ . '/partials/header.php'; ?>
 <section class="appointments-section" id="statuts" aria-labelledby="statuses-title">
-    <h2 id="statuses-title"><?= $lateAppointmentsOnly ? 'Rendez-vous en retard' : 'Gestion des statuts des rendez-vous' ?></h2>
+    <h2 id="statuses-title"><?= htmlspecialchars(app_translate($lateAppointmentsOnly ? 'admin.late_page_heading' : 'admin.status_page_heading'), ENT_QUOTES, 'UTF-8') ?></h2>
     <?php if (empty($rendezvous)): ?>
         <div class="empty-state">
             <?php if ($lateAppointmentsOnly): ?>
-                <h3>Aucun rendez-vous en retard</h3>
-                <p>Les rendez-vous non passés au statut « En cours » plus de 30 minutes après l’heure prévue apparaîtront ici.</p>
-                <a href="/admin/statut">Voir tous les statuts</a>
+                <h3><?= htmlspecialchars(app_translate('admin.late_empty'), ENT_QUOTES, 'UTF-8') ?></h3>
+                <p><?= htmlspecialchars(app_translate('admin.no_late_hint'), ENT_QUOTES, 'UTF-8') ?></p>
+                <a href="/admin/statut"><?= htmlspecialchars(app_translate('admin.all_statuses'), ENT_QUOTES, 'UTF-8') ?></a>
             <?php else: ?>
-                <h3>Aucun rendez-vous à venir</h3>
-                <p>Les prochains rendez-vous apparaîtront ici pour permettre la mise à jour de leur statut.</p>
+                <h3><?= htmlspecialchars(app_translate('admin.no_upcoming'), ENT_QUOTES, 'UTF-8') ?></h3>
+                <p><?= htmlspecialchars(app_translate('admin.upcoming_hint'), ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
         </div>
     <?php else: ?>
@@ -17,10 +17,10 @@
             <table class="appointments-table">
                 <thead>
                     <tr>
-                        <th>Animal</th>
-                        <th>Date et heure</th>
-                        <th>Vétérinaire</th>
-                        <th>Statut</th>
+                        <th><?= htmlspecialchars(app_translate('common.animal'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.date_time'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.veterinarian'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.status'), ENT_QUOTES, 'UTF-8') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -41,11 +41,11 @@
                                                 value="<?= (int) $statut['id_statut_admin'] ?>"
                                                 <?= (string) $statut['libelle'] === (string) $appointment['statut'] ? 'selected' : '' ?>
                                             >
-                                                <?= htmlspecialchars((string) $statut['libelle'], ENT_QUOTES, 'UTF-8') ?>
+                                                <?= htmlspecialchars(app_translate_status((string) $statut['libelle']), ENT_QUOTES, 'UTF-8') ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <button type="submit">Enregistrer</button>
+                                    <button type="submit"><?= htmlspecialchars(app_translate('common.save'), ENT_QUOTES, 'UTF-8') ?></button>
                                 </form>
                             </td>
                         </tr>

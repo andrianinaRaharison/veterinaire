@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\PersonneModel;
+use app\models\UserPreferenceModel;
 use app\utils\AuthSession;
 use flight\Engine;
 use Throwable;
@@ -11,11 +12,13 @@ class AuthenticationController
 {
 	protected Engine $app;
 	protected PersonneModel $personneModel;
+	protected UserPreferenceModel $userPreferenceModel;
 
 	public function __construct(Engine $app)
 	{
 		$this->app = $app;
 		$this->personneModel = new PersonneModel($app->db());
+		$this->userPreferenceModel = new UserPreferenceModel($app->db());
 	}
 
 	public function pageLogin(): void
@@ -40,24 +43,26 @@ class AuthenticationController
 		$password = $_POST['password'] ?? '';
 
 		if (!is_string($email) || !is_string($password)) {
-			$this->renderLogin('Veuillez saisir une adresse e-mail et un mot de passe.', '', 422);
+			$this->renderLogin(app_translate('login.invalid_fields'), '', 422);
 			return;
 		}
 
 		$email = trim($email);
 		if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
-			$this->renderLogin('Veuillez saisir une adresse e-mail et un mot de passe valides.', $email, 422);
+			$this->renderLogin(app_translate('login.invalid_fields'), $email, 422);
 			return;
 		}
 
 		try {
 			$user = $this->personneModel->authenticate($email, $password);
 			if ($user === null) {
-				$this->renderLogin('Adresse e-mail ou mot de passe incorrect.', $email, 401);
+				$this->renderLogin(app_translate('login.invalid_credentials'), $email, 401);
 				return;
 			}
 
 			AuthSession::authenticate($user);
+			$preferences = $this->userPreferenceModel->getForUser((int) $user['id_personne']);
+			app_set_locale($preferences['langue']);
 			$this->redirectAuthenticatedUser($user);
 		} catch (Throwable $e) {
 			error_log('AuthenticationController login error: ' . $e->getMessage());

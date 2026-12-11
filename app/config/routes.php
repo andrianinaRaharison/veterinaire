@@ -16,6 +16,7 @@ use app\middlewares\AuthenticationMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\controllers\VeterinaireController;
+use app\controllers\UserPreferencesController;
 use flight\Engine;
 use flight\net\Router;
 
@@ -42,6 +43,13 @@ $router->group('', function(Router $router) use ($app) {
 	}, [
 		AuthenticationMiddleware::class,
 		new RoleMiddleware($app, ['Visiteur']),
+	]);
+
+	$router->group('/preferences', function(Router $router) {
+		$router->get('', [ UserPreferencesController::class, 'index' ]);
+		$router->post('', [ UserPreferencesController::class, 'update' ]);
+	}, [
+		AuthenticationMiddleware::class,
 	]);
 
 	$router->group('/veterinaire', function(Router $router) {

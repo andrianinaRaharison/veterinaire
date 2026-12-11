@@ -43,6 +43,17 @@ stockage. Ces fiches sont distinctes des comptes de connexion de la table
 `personne`. Aucun compte administrateur par défaut n'est créé : attribuez le
 rôle `admin` à un compte de confiance existant après initialisation.
 
+Tous les comptes authentifiés peuvent gérer leurs préférences sur `/preferences`.
+La langue (français ou malgache) est chargée depuis la base à chaque connexion
+et reste donc disponible après déconnexion ou depuis un autre navigateur. Le
+réglage des notifications est uniquement une préférence enregistrée : aucun
+canal d'envoi ou d'affichage de notifications n'est actuellement actif.
+Pour une base existante, appliquez la migration après la création de `personne` :
+
+```bash
+sqlite3 database/veterinaire.sqlite < database/migrations/20261211_add_user_preferences.sql
+```
+
 Le tableau de bord affiche les rendez-vous en retard : ils apparaissent 30
 minutes après l'heure prévue s'ils ne sont pas au statut `En cours`. La liste
 filtrée et modifiable est accessible à `/admin/rendezvous/retard`.

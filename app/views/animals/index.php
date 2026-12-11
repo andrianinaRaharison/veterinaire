@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(app_locale(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($title ?? 'Animaux', ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars(app_translate('animals.list_title'), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/assets/animals.css">
 </head>
 <body>
@@ -48,59 +48,59 @@
         <main class="page">
             <header class="page-header">
                 <div class="page-header-topline">
-                    <p class="eyebrow">Clinique vétérinaire</p>
+                    <p class="eyebrow"><?= htmlspecialchars(app_translate('brand.name'), ENT_QUOTES, 'UTF-8') ?></p>
                     <?php if ($authenticatedRole !== null): ?>
                         <div class="page-header-actions">
-                            <span class="role-badge">Rôle : <?= htmlspecialchars($authenticatedRole, ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="role-badge"><?= htmlspecialchars(app_translate('common.role'), ENT_QUOTES, 'UTF-8') ?> : <?= htmlspecialchars(app_translate_role($authenticatedRole), ENT_QUOTES, 'UTF-8') ?></span>
                             <form method="post" action="/deconnexion">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                <button class="logout-button" type="submit">Se déconnecter</button>
+                                <button class="logout-button" type="submit"><?= htmlspecialchars(app_translate('common.logout'), ENT_QUOTES, 'UTF-8') ?></button>
                             </form>
                         </div>
                     <?php else: ?>
-                        <a class="login-link" href="/connexion">Se connecter</a>
+                        <a class="login-link" href="/connexion"><?= htmlspecialchars(app_translate('common.login'), ENT_QUOTES, 'UTF-8') ?></a>
                     <?php endif; ?>
                 </div>
-                <h1><?= htmlspecialchars($title ?? 'Liste des animaux', ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="subtitle">Retrouvez les informations et les contacts associés à chaque animal.</p>
+                <h1><?= htmlspecialchars(app_translate('animals.list_title'), ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="subtitle"><?= htmlspecialchars(app_translate('animals.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
             </header>
 
             <form class="filter-bar" method="get">
-                <label for="animal-search">Rechercher</label>
+                <label for="animal-search"><?= htmlspecialchars(app_translate('common.search'), ENT_QUOTES, 'UTF-8') ?></label>
                 <div class="filter-controls">
                     <input
                         id="animal-search"
                         type="search"
                         name="q"
                         value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>"
-                        placeholder="Nom, espèce, race ou contact"
+                        placeholder="<?= htmlspecialchars(app_translate('animals.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
                     >
                     <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="dir" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">
-                    <button type="submit">Rechercher</button>
+                    <button type="submit"><?= htmlspecialchars(app_translate('common.search'), ENT_QUOTES, 'UTF-8') ?></button>
                     <?php if ($searchTerm !== ''): ?>
-                        <a class="clear-filter" href="?<?= htmlspecialchars(http_build_query(['sort' => $sort, 'dir' => $direction]), ENT_QUOTES, 'UTF-8') ?>">Effacer</a>
+                        <a class="clear-filter" href="?<?= htmlspecialchars(http_build_query(['sort' => $sort, 'dir' => $direction]), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.clear'), ENT_QUOTES, 'UTF-8') ?></a>
                     <?php endif; ?>
                 </div>
             </form>
 
             <?php if (empty($animals)): ?>
                 <section class="empty-state">
-                    <h2><?= $searchTerm !== '' ? 'Aucun résultat' : 'Aucun animal enregistré' ?></h2>
-                    <p><?= $searchTerm !== '' ? 'Aucun animal ne correspond à cette recherche.' : 'Les animaux ajoutés apparaîtront ici avec leurs informations.' ?></p>
+                    <h2><?= htmlspecialchars(app_translate($searchTerm !== '' ? 'animals.no_results' : 'animals.no_animals'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p><?= htmlspecialchars(app_translate($searchTerm !== '' ? 'animals.no_match' : 'animals.empty_hint'), ENT_QUOTES, 'UTF-8') ?></p>
                 </section>
             <?php else: ?>
                 <div class="table-wrap">
                     <table>
                         <thead>
                             <tr>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('nom'), ENT_QUOTES, 'UTF-8') ?>">Animal<?= $sort === 'nom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('espece'), ENT_QUOTES, 'UTF-8') ?>">Espèce<?= $sort === 'espece' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('race'), ENT_QUOTES, 'UTF-8') ?>">Race<?= $sort === 'race' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('poids'), ENT_QUOTES, 'UTF-8') ?>">Poids<?= $sort === 'poids' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('poids_moyen'), ENT_QUOTES, 'UTF-8') ?>">Poids moyen de la race<?= $sort === 'poids_moyen' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('proprietaires'), ENT_QUOTES, 'UTF-8') ?>">Propriétaire(s)<?= $sort === 'proprietaires' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('contacts_urgence'), ENT_QUOTES, 'UTF-8') ?>">Contact(s) d’urgence<?= $sort === 'contacts_urgence' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('nom'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.animal'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'nom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('espece'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.species'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'espece' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('race'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.breed'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'race' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('poids'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.weight'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'poids' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('poids_moyen'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.mean_breed_weight'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'poids_moyen' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('proprietaires'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.owners'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'proprietaires' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                                <th><a class="sort-link" href="<?= htmlspecialchars($sortUrl('contacts_urgence'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(app_translate('common.emergency_contacts'), ENT_QUOTES, 'UTF-8') ?><?= $sort === 'contacts_urgence' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,25 +122,29 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="result-count"><?= $totalItems ?> anim<?= $totalItems > 1 ? 'aux' : 'al' ?> enregistré<?= $totalItems > 1 ? 's' : '' ?></p>
+                <p class="result-count"><?= $totalItems ?> <?= htmlspecialchars(app_translate($totalItems === 1 ? 'animals.results_one' : 'animals.results_many'), ENT_QUOTES, 'UTF-8') ?></p>
                 <?php if ($totalPages > 1): ?>
-                    <nav class="pagination" aria-label="Pagination des animaux">
+                    <nav class="pagination" aria-label="<?= htmlspecialchars(app_translate('animals.pagination'), ENT_QUOTES, 'UTF-8') ?>">
                         <?php if ($currentPage > 1): ?>
-                            <a href="<?= htmlspecialchars($pageUrl((int)$currentPage - 1), ENT_QUOTES, 'UTF-8') ?>" rel="prev">Précédent</a>
+                            <a href="<?= htmlspecialchars($pageUrl((int)$currentPage - 1), ENT_QUOTES, 'UTF-8') ?>" rel="prev"><?= htmlspecialchars(app_translate('animals.previous'), ENT_QUOTES, 'UTF-8') ?></a>
                         <?php else: ?>
-                            <span class="pagination-disabled" aria-disabled="true">Précédent</span>
+                            <span class="pagination-disabled" aria-disabled="true"><?= htmlspecialchars(app_translate('animals.previous'), ENT_QUOTES, 'UTF-8') ?></span>
                         <?php endif; ?>
-                        <span class="pagination-status">Page <?= $currentPage ?> sur <?= $totalPages ?></span>
+                        <span class="pagination-status"><?= htmlspecialchars(sprintf(app_translate('animals.page_of'), $currentPage, $totalPages), ENT_QUOTES, 'UTF-8') ?></span>
                         <?php if ($currentPage < $totalPages): ?>
-                            <a href="<?= htmlspecialchars($pageUrl((int)$currentPage + 1), ENT_QUOTES, 'UTF-8') ?>" rel="next">Suivant</a>
+                            <a href="<?= htmlspecialchars($pageUrl((int)$currentPage + 1), ENT_QUOTES, 'UTF-8') ?>" rel="next"><?= htmlspecialchars(app_translate('animals.next'), ENT_QUOTES, 'UTF-8') ?></a>
                         <?php else: ?>
-                            <span class="pagination-disabled" aria-disabled="true">Suivant</span>
+                            <span class="pagination-disabled" aria-disabled="true"><?= htmlspecialchars(app_translate('animals.next'), ENT_QUOTES, 'UTF-8') ?></span>
                         <?php endif; ?>
                     </nav>
                 <?php endif; ?>
                 <p class="pagination-summary">
-                    Affichage de <?= (($currentPage - 1) * $perPage) + 1 ?> à <?= (($currentPage - 1) * $perPage) + count($animals) ?>
-                    sur <?= $totalItems ?> animal<?= $totalItems > 1 ? 'aux' : '' ?>.
+                    <?= htmlspecialchars(sprintf(
+                        app_translate('animals.showing'),
+                        (($currentPage - 1) * $perPage) + 1,
+                        (($currentPage - 1) * $perPage) + count($animals),
+                        $totalItems
+                    ), ENT_QUOTES, 'UTF-8') ?>
                 </p>
             <?php endif; ?>
         </main>

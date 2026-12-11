@@ -5,11 +5,11 @@ $authenticatedRole = is_string($authenticatedRole) ? $authenticatedRole : 'Visit
 $profile = is_array($profile ?? null) ? $profile : [];
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(app_locale(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($title ?? 'Paramètres du compte', ENT_QUOTES, 'UTF-8') ?></title>
+    <title><?= htmlspecialchars(app_translate('nav.account_settings'), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/assets/animals.css">
     <link rel="stylesheet" href="/assets/client.css">
 </head>
@@ -23,17 +23,17 @@ $profile = is_array($profile ?? null) ? $profile : [];
         <main class="page client-page">
             <header class="page-header">
                 <div class="page-header-topline">
-                    <p class="eyebrow">Espace client</p>
+                    <p class="eyebrow"><?= htmlspecialchars(app_translate('client.area'), ENT_QUOTES, 'UTF-8') ?></p>
                     <div class="page-header-actions">
-                        <span class="role-badge">Rôle : <?= htmlspecialchars($authenticatedRole, ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="role-badge"><?= htmlspecialchars(app_translate('common.role'), ENT_QUOTES, 'UTF-8') ?> : <?= htmlspecialchars(app_translate_role($authenticatedRole), ENT_QUOTES, 'UTF-8') ?></span>
                         <form method="post" action="/deconnexion">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                            <button class="logout-button" type="submit">Se déconnecter</button>
+                            <button class="logout-button" type="submit"><?= htmlspecialchars(app_translate('common.logout'), ENT_QUOTES, 'UTF-8') ?></button>
                         </form>
                     </div>
                 </div>
-                <h1><?= htmlspecialchars($title ?? 'Paramètres du compte', ENT_QUOTES, 'UTF-8') ?></h1>
-                <p class="subtitle">Modifiez vos informations et vos identifiants de connexion.</p>
+                <h1><?= htmlspecialchars(app_translate('nav.account_settings'), ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="subtitle"><?= htmlspecialchars(app_translate('client.settings_subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
             </header>
 
             <?php if (is_array($flash) && is_string($flash['message'] ?? null)): ?>
@@ -44,12 +44,12 @@ $profile = is_array($profile ?? null) ? $profile : [];
 
             <div class="client-settings-grid">
                 <section class="client-settings-card" aria-labelledby="profile-title">
-                    <h2 id="profile-title">Informations du compte</h2>
-                    <p class="client-settings-description">L’adresse e-mail est utilisée pour vous connecter.</p>
+                    <h2 id="profile-title"><?= htmlspecialchars(app_translate('client.profile_title'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="client-settings-description"><?= htmlspecialchars(app_translate('client.profile_description'), ENT_QUOTES, 'UTF-8') ?></p>
                     <form class="client-settings-form" method="post" action="/espace-client/parametres/profil">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                         <label>
-                            Nom
+                            <?= htmlspecialchars(app_translate('common.name'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="text"
                                 name="nom"
@@ -60,7 +60,7 @@ $profile = is_array($profile ?? null) ? $profile : [];
                             >
                         </label>
                         <label>
-                            Adresse e-mail / identifiant
+                            <?= htmlspecialchars(app_translate('common.email'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="email"
                                 name="email"
@@ -71,7 +71,7 @@ $profile = is_array($profile ?? null) ? $profile : [];
                             >
                         </label>
                         <label>
-                            Téléphone
+                            <?= htmlspecialchars(app_translate('common.phone'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="tel"
                                 name="telephone"
@@ -81,7 +81,7 @@ $profile = is_array($profile ?? null) ? $profile : [];
                             >
                         </label>
                         <label>
-                            Mot de passe actuel
+                            <?= htmlspecialchars(app_translate('client.current_password'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="password"
                                 name="current_password"
@@ -89,17 +89,17 @@ $profile = is_array($profile ?? null) ? $profile : [];
                                 required
                             >
                         </label>
-                        <button type="submit">Enregistrer les informations</button>
+                        <button type="submit"><?= htmlspecialchars(app_translate('client.save_profile'), ENT_QUOTES, 'UTF-8') ?></button>
                     </form>
                 </section>
 
                 <section class="client-settings-card" aria-labelledby="password-title">
-                    <h2 id="password-title">Changer le mot de passe</h2>
-                    <p class="client-settings-description">Choisissez un mot de passe d’au moins 8 caractères.</p>
+                    <h2 id="password-title"><?= htmlspecialchars(app_translate('client.password_title'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="client-settings-description"><?= htmlspecialchars(app_translate('client.password_description'), ENT_QUOTES, 'UTF-8') ?></p>
                     <form class="client-settings-form" method="post" action="/espace-client/parametres/mot-de-passe">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                         <label>
-                            Mot de passe actuel
+                            <?= htmlspecialchars(app_translate('client.current_password'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="password"
                                 name="current_password"
@@ -108,7 +108,7 @@ $profile = is_array($profile ?? null) ? $profile : [];
                             >
                         </label>
                         <label>
-                            Nouveau mot de passe
+                            <?= htmlspecialchars(app_translate('client.new_password'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="password"
                                 name="new_password"
@@ -118,7 +118,7 @@ $profile = is_array($profile ?? null) ? $profile : [];
                             >
                         </label>
                         <label>
-                            Confirmer le nouveau mot de passe
+                            <?= htmlspecialchars(app_translate('client.confirm_password'), ENT_QUOTES, 'UTF-8') ?>
                             <input
                                 type="password"
                                 name="password_confirmation"
@@ -127,7 +127,7 @@ $profile = is_array($profile ?? null) ? $profile : [];
                                 required
                             >
                         </label>
-                        <button type="submit">Changer le mot de passe</button>
+                        <button type="submit"><?= htmlspecialchars(app_translate('client.change_password'), ENT_QUOTES, 'UTF-8') ?></button>
                     </form>
                 </section>
             </div>

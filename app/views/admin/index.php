@@ -1,23 +1,23 @@
 <?php require __DIR__ . '/partials/header.php'; ?>
 <section class="appointments-section" id="statuts" aria-labelledby="appointments-title">
-    <h2 id="appointments-title">Rendez-vous à venir</h2>
+    <h2 id="appointments-title"><?= htmlspecialchars(app_translate('admin.appointments_title'), ENT_QUOTES, 'UTF-8') ?></h2>
     <?php if (empty($rendezvous)): ?>
         <div class="empty-state">
-            <h3>Aucun rendez-vous à venir</h3>
-            <p>Les prochains rendez-vous apparaîtront ici.</p>
+            <h3><?= htmlspecialchars(app_translate('admin.no_upcoming'), ENT_QUOTES, 'UTF-8') ?></h3>
+            <p><?= htmlspecialchars(app_translate('admin.upcoming_hint'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
     <?php else: ?>
         <div class="table-wrap">
             <table class="appointments-table">
                 <thead>
                     <tr>
-                        <th>Animal</th>
-                        <th>Race</th>
-                        <th>Poids</th>
-                        <th>Propriétaire</th>
-                        <th>Date et heure</th>
-                        <th>Vétérinaire</th>
-                        <th>Statut / Actions</th>
+                        <th><?= htmlspecialchars(app_translate('common.animal'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.breed'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.weight'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.owners'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.date_time'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.veterinarian'), ENT_QUOTES, 'UTF-8') ?></th>
+                        <th><?= htmlspecialchars(app_translate('common.status'), ENT_QUOTES, 'UTF-8') ?> / <?= htmlspecialchars(app_translate('common.actions'), ENT_QUOTES, 'UTF-8') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -41,11 +41,11 @@
                                                 value="<?= (int) $statut['id_statut_admin'] ?>"
                                                 <?= (string) $statut['libelle'] === (string) $appointment['statut'] ? 'selected' : '' ?>
                                             >
-                                                <?= htmlspecialchars((string) $statut['libelle'], ENT_QUOTES, 'UTF-8') ?>
+                                                <?= htmlspecialchars(app_translate_status((string) $statut['libelle']), ENT_QUOTES, 'UTF-8') ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <button type="submit">Enregistrer</button>
+                                    <button type="submit"><?= htmlspecialchars(app_translate('common.save'), ENT_QUOTES, 'UTF-8') ?></button>
                                 </form>
                                 <form
                                     class="admin-delete-form"
@@ -55,7 +55,7 @@
                                 >
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) $csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="hidden" name="id_rendezvous" value="<?= (int) $appointment['id_rendezvous'] ?>">
-                                    <button class="danger-button" type="submit">Supprimer</button>
+                                    <button class="danger-button" type="submit"><?= htmlspecialchars(app_translate('common.delete'), ENT_QUOTES, 'UTF-8') ?></button>
                                 </form>
                             </td>
                         </tr>

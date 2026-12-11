@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(app_locale(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Connexion | Clinique vétérinaire</title>
+    <title><?= htmlspecialchars(app_translate('login.title') . ' | ' . app_translate('brand.name'), ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/assets/auth.css">
 </head>
 <body>
@@ -11,22 +11,22 @@
         <a class="auth-brand" href="/animaux">
             <span class="brand-mark" aria-hidden="true">V</span>
             <span>
-                <strong>Vétérinaire</strong>
-                <small>Gestion clinique</small>
+                <strong><?= htmlspecialchars(app_translate('brand.name'), ENT_QUOTES, 'UTF-8') ?></strong>
+                <small><?= htmlspecialchars(app_translate('brand.management'), ENT_QUOTES, 'UTF-8') ?></small>
             </span>
         </a>
 
         <section class="auth-card" aria-labelledby="login-title">
-            <p class="eyebrow">Clinique vétérinaire</p>
-            <h1 id="login-title">Connexion</h1>
-            <p class="subtitle">Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
+            <p class="eyebrow"><?= htmlspecialchars(app_translate('brand.name'), ENT_QUOTES, 'UTF-8') ?></p>
+            <h1 id="login-title"><?= htmlspecialchars(app_translate('login.title'), ENT_QUOTES, 'UTF-8') ?></h1>
+            <p class="subtitle"><?= htmlspecialchars(app_translate('login.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
 
             <?php if (is_string($error ?? null) && $error !== ''): ?>
                 <p class="form-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
 
             <form method="post" action="/connexion">
-                <label for="email">Adresse e-mail</label>
+                <label for="email"><?= htmlspecialchars(app_translate('common.email'), ENT_QUOTES, 'UTF-8') ?></label>
                 <input
                     id="email"
                     name="email"
@@ -37,7 +37,7 @@
                     required
                 >
 
-                <label for="password">Mot de passe</label>
+                <label for="password"><?= htmlspecialchars(app_translate('login.password'), ENT_QUOTES, 'UTF-8') ?></label>
                 <input
                     id="password"
                     name="password"
@@ -46,10 +46,10 @@
                     required
                 >
 
-                <button type="submit">Se connecter</button>
+                <button type="submit"><?= htmlspecialchars(app_translate('common.login'), ENT_QUOTES, 'UTF-8') ?></button>
             </form>
 
-            <a class="back-link" href="/animaux">Retour à la liste des animaux</a>
+            <a class="back-link" href="/animaux"><?= htmlspecialchars(app_translate('login.back'), ENT_QUOTES, 'UTF-8') ?></a>
         </section>
     </main>
 </body>
