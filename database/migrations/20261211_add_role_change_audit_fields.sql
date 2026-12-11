@@ -1,0 +1,2 @@
+ALTER TABLE audit_log ADD COLUMN role_precedent TEXT DEFAULT NULL;
+ALTER TABLE audit_log ADD COLUMN role_nouveau TEXT DEFAULT NULL;

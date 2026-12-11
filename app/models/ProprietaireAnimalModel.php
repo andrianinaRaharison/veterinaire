@@ -2,12 +2,62 @@
 
 namespace app\models;
 
+use InvalidArgumentException;
+use PDO;
+use RuntimeException;
+
 class ProprietaireAnimalModel extends AbstractEntityModel
 {
     protected const TABLE = 'proprietaire_animal';
     protected const PRIMARY_KEY = 'id_proprietaire_animal';
     protected const FIELDS = ['id_proprietaire', 'id_animal'];
     protected const REQUIRED_FIELDS = ['id_proprietaire', 'id_animal'];
+
+    /** @param array<string, mixed> $data
+     *  @return array<string, mixed>
+     */
+    public function create(array $data): array
+    {
+        $values = $this->prepareData($data, false);
+        $idProprietaire = (int) $values[':id_proprietaire'];
+        $idAnimal = (int) $values[':id_animal'];
+
+        $statement = $this->pdo->prepare(
+            'SELECT id_proprietaire_animal, deleted_at
+             FROM proprietaire_animal
+             WHERE id_proprietaire = :id_proprietaire
+               AND id_animal = :id_animal'
+        );
+        $statement->execute([
+            ':id_proprietaire' => $idProprietaire,
+            ':id_animal' => $idAnimal,
+        ]);
+        $existing = $statement->fetch(PDO::FETCH_ASSOC);
+
+        if ($existing !== false) {
+            if ($existing['deleted_at'] === null) {
+                throw new InvalidArgumentException('Cette association propriétaire-animal existe déjà.');
+            }
+
+            $statement = $this->pdo->prepare(
+                'UPDATE proprietaire_animal
+                 SET deleted_at = NULL
+                 WHERE id_proprietaire_animal = :id AND deleted_at IS NOT NULL'
+            );
+            $statement->execute([':id' => (int) $existing['id_proprietaire_animal']]);
+            $association = $this->getById((int) $existing['id_proprietaire_animal']);
+            if ($association === null) {
+                throw new RuntimeException('Impossible de réactiver l’association propriétaire-animal.');
+            }
+
+            return $association;
+        }
+
+        return parent::create([
+            'id_proprietaire' => $idProprietaire,
+            'id_animal' => $idAnimal,
+        ]);
+    }
 
     /** @return array<int, array<string, mixed>> */
     public function getAll(): array
@@ -54,9 +104,10 @@ class ProprietaireAnimalModel extends AbstractEntityModel
             if (!array_key_exists($field, $values)) {
                 continue;
             }
+
             $id = filter_var($values[$field], FILTER_VALIDATE_INT);
             if ($id === false || $id < 1) {
-                throw new \InvalidArgumentException('Identifiant de relation invalide.');
+                throw new InvalidArgumentException('Identifiant de relation invalide.');
             }
             $primaryKey = $table === 'proprietaire' ? 'id_proprietaire' : 'id_animal';
             $statement = $this->pdo->prepare(sprintf(
@@ -66,7 +117,7 @@ class ProprietaireAnimalModel extends AbstractEntityModel
             ));
             $statement->execute([':id' => $id]);
             if ($statement->fetchColumn() === false) {
-                throw new \InvalidArgumentException('La relation demandée est introuvable.');
+                throw new InvalidArgumentException('La relation demandée est introuvable.');
             }
             $values[$field] = $id;
         }

@@ -126,10 +126,10 @@ class AnimalModel extends AbstractEntityModel
         $where = "
             WHERE a.deleted_at IS NULL
               AND (
-               a.nom LIKE :q_nom COLLATE NOCASE
-               OR a.espece LIKE :q_espece COLLATE NOCASE
-               OR r.nom LIKE :q_race COLLATE NOCASE
-               OR EXISTS (
+                   a.nom LIKE :q_nom COLLATE NOCASE
+                OR a.espece LIKE :q_espece COLLATE NOCASE
+                OR r.nom LIKE :q_race COLLATE NOCASE
+                OR EXISTS (
                    SELECT 1
                    FROM proprietaire_animal pa
                    JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire

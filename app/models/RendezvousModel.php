@@ -38,16 +38,14 @@ class RendezvousModel extends AbstractEntityModel
                         )
                     ) AS nom_proprietaire
              FROM rendezvous rv
-             JOIN animal a ON a.id_animal = rv.id_animal
+             JOIN animal a ON a.id_animal = rv.id_animal AND a.deleted_at IS NULL
+             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire AND v.deleted_at IS NULL
+             JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
+                 AND veterinaire.deleted_at IS NULL
              JOIN statut ON statut.id_statut = rv.id_statut
              LEFT JOIN race ON race.id_race = a.id_race AND race.deleted_at IS NULL
-             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
-             JOIN personne vp ON vp.id_personne = v.id_personne
              WHERE rv.id_veterinaire = :id_veterinaire
                AND rv.deleted_at IS NULL
-               AND a.deleted_at IS NULL
-               AND v.deleted_at IS NULL
-               AND vp.deleted_at IS NULL
              ORDER BY rv.date_heure, rv.id_rendezvous"
         );
         $statement->execute([':id_veterinaire' => $id_veterinaire]);
@@ -65,25 +63,22 @@ class RendezvousModel extends AbstractEntityModel
                     statut.nom_statut AS statut,
                     veterinaire.nom AS nom_veterinaire
              FROM rendezvous rv
-             JOIN animal a ON a.id_animal = rv.id_animal
+             JOIN animal a ON a.id_animal = rv.id_animal AND a.deleted_at IS NULL
              JOIN statut ON statut.id_statut = rv.id_statut
-             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
+             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire AND v.deleted_at IS NULL
              JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
-             WHERE rv.deleted_at IS NULL
-               AND a.deleted_at IS NULL
-               AND v.deleted_at IS NULL
-               AND veterinaire.deleted_at IS NULL
-               AND EXISTS (
+             WHERE EXISTS (
                  SELECT 1
                  FROM proprietaire_animal pa
                  JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
-                 JOIN personne proprietaire ON proprietaire.id_personne = pr.id_personne
+                 JOIN personne client ON client.id_personne = pr.id_personne
                  WHERE pa.id_animal = rv.id_animal
                    AND pr.id_personne = :id_personne
                    AND pa.deleted_at IS NULL
                    AND pr.deleted_at IS NULL
-                   AND proprietaire.deleted_at IS NULL
-               )
+                   AND client.deleted_at IS NULL
+             )
+               AND rv.deleted_at IS NULL
              ORDER BY
                 CASE WHEN datetime(rv.date_heure) >= datetime('now') THEN 0 ELSE 1 END,
                 CASE WHEN datetime(rv.date_heure) >= datetime('now') THEN datetime(rv.date_heure) END ASC,
@@ -171,27 +166,45 @@ class RendezvousModel extends AbstractEntityModel
         return $statement->rowCount() > 0;
     }
 
-    public function deleteRendezvous(int $id_rendezvous, ?int $id_veterinaire = null): bool
+    public function deleteRendezvous(
+        int $id_rendezvous,
+        ?int $id_veterinaire = null,
+        ?int $actorId = null
+    ): bool
     {
         $this->validateId($id_rendezvous);
         if ($id_veterinaire !== null) {
             $this->validateId($id_veterinaire);
         }
-
-        $sql = 'UPDATE rendezvous
-                SET deleted_at = CURRENT_TIMESTAMP
-                WHERE id_rendezvous = :id_rendezvous
-                  AND deleted_at IS NULL';
-        $params = [':id_rendezvous' => $id_rendezvous];
-        if ($id_veterinaire !== null) {
-            $sql .= ' AND id_veterinaire = :id_veterinaire';
-            $params[':id_veterinaire'] = $id_veterinaire;
+        if ($actorId !== null) {
+            $this->validateId($actorId);
         }
 
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute($params);
+        return $this->withinOptionalTransaction(function () use (
+            $id_rendezvous,
+            $id_veterinaire,
+            $actorId
+        ): bool {
+            $sql = 'UPDATE rendezvous
+                    SET deleted_at = CURRENT_TIMESTAMP
+                    WHERE id_rendezvous = :id_rendezvous
+                      AND deleted_at IS NULL';
+            $params = [':id_rendezvous' => $id_rendezvous];
+            if ($id_veterinaire !== null) {
+                $sql .= ' AND id_veterinaire = :id_veterinaire';
+                $params[':id_veterinaire'] = $id_veterinaire;
+            }
 
-        return $statement->rowCount() > 0;
+            $statement = $this->pdo->prepare($sql);
+            $statement->execute($params);
+            if ($statement->rowCount() === 0) {
+                return false;
+            }
+
+            (new AuditLogModel($this->pdo))->recordDeletion('rendezvous', $id_rendezvous, $actorId);
+
+            return true;
+        });
     }
 
     public function migrerRendezvous(
