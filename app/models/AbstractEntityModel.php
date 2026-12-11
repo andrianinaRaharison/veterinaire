@@ -4,6 +4,7 @@ namespace app\models;
 
 use InvalidArgumentException;
 use PDO;
+use Throwable;
 
 abstract class AbstractEntityModel
 {
@@ -24,7 +25,7 @@ abstract class AbstractEntityModel
     public function getAll(): array
     {
         $sql = sprintf(
-            'SELECT %s FROM %s ORDER BY %s DESC',
+            'SELECT %s FROM %s WHERE deleted_at IS NULL ORDER BY %s DESC',
             $this->selectFields(),
             static::TABLE,
             static::PRIMARY_KEY
@@ -38,7 +39,7 @@ abstract class AbstractEntityModel
     {
         $this->validateId($id);
         $sql = sprintf(
-            'SELECT %s FROM %s WHERE %s = :id',
+            'SELECT %s FROM %s WHERE %s = :id AND deleted_at IS NULL',
             $this->selectFields(),
             static::TABLE,
             static::PRIMARY_KEY
@@ -94,7 +95,7 @@ abstract class AbstractEntityModel
         $values[':id'] = $id;
 
         $sql = sprintf(
-            'UPDATE %s SET %s WHERE %s = :id',
+            'UPDATE %s SET %s WHERE %s = :id AND deleted_at IS NULL',
             static::TABLE,
             implode(', ', $assignments),
             static::PRIMARY_KEY
@@ -105,18 +106,55 @@ abstract class AbstractEntityModel
         return $this->getById($id);
     }
 
-    public function delete(int $id): bool
+    public function delete(int $id, ?int $actorId = null): bool
     {
         $this->validateId($id);
-        $sql = sprintf(
-            'DELETE FROM %s WHERE %s = :id',
-            static::TABLE,
-            static::PRIMARY_KEY
-        );
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute([':id' => $id]);
+        if ($actorId !== null) {
+            $this->validateId($actorId);
+        }
 
-        return $statement->rowCount() > 0;
+        return $this->withinOptionalTransaction(function () use ($id, $actorId): bool {
+            $sql = sprintf(
+                'UPDATE %s SET deleted_at = CURRENT_TIMESTAMP WHERE %s = :id AND deleted_at IS NULL',
+                static::TABLE,
+                static::PRIMARY_KEY
+            );
+            $statement = $this->pdo->prepare($sql);
+            $statement->execute([':id' => $id]);
+            if ($statement->rowCount() === 0) {
+                return false;
+            }
+
+            (new AuditLogModel($this->pdo))->recordDeletion(static::TABLE, $id, $actorId);
+
+            return true;
+        });
+    }
+
+    /** @template T
+     *  @param callable(): T $callback
+     *  @return T
+     */
+    protected function withinOptionalTransaction(callable $callback)
+    {
+        $ownsTransaction = !$this->pdo->inTransaction();
+        if ($ownsTransaction) {
+            $this->pdo->beginTransaction();
+        }
+
+        try {
+            $result = $callback();
+            if ($ownsTransaction) {
+                $this->pdo->commit();
+            }
+
+            return $result;
+        } catch (Throwable $e) {
+            if ($ownsTransaction && $this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 
     /** @param array<string, mixed> $data

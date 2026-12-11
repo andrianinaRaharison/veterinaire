@@ -51,7 +51,8 @@ $router = $app->router();
  * that will handle the request.
  */
 require('routes.php');
-
+$registerErrorHandlers = require(__DIR__ . $ds .'error_handlers.php');
+$registerErrorHandlers($app);
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 $app->start();

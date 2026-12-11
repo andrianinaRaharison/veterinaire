@@ -18,7 +18,10 @@ class ApiExampleController
     {
         try {
             $users = $this->app->db()->query(
-                'SELECT id_personne, nom, email, telephone FROM personne ORDER BY id_personne'
+                'SELECT id_personne, nom, email, telephone
+                 FROM personne
+                 WHERE deleted_at IS NULL
+                 ORDER BY id_personne'
             )->fetchAll(\PDO::FETCH_ASSOC);
             $this->app->json($users, 200, true, 'utf-8', JSON_PRETTY_PRINT);
         } catch (Throwable $e) {
