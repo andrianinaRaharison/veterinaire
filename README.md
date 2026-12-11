@@ -8,7 +8,12 @@ L'application fournit une API CRUD pour les entités du schéma SQLite :
 `contacts-urgence` et `veterinaires`.
 
 Pour chaque collection sous `/api`, les routes disponibles sont `GET` et `POST`.
-Les routes `/api/{collection}/{id}` acceptent `GET`, `PUT` et `DELETE`.
+Les routes `/api/{collection}/{id}` acceptent `GET` et `PUT`. `DELETE` est
+réservé aux administrateurs authentifiés et exige le jeton CSRF dans l’en-tête
+`X-CSRF-Token`.
+Les suppressions sont réversibles : elles marquent `deleted_at` et les éléments
+disparaissent des listes normales. La consultation, la restauration et la
+suppression définitive se font dans `/admin/corbeille`.
 Les corps de requête de création et de modification sont des objets JSON.
 Les mots de passe des personnes sont hachés avant stockage et ne sont jamais
 retournés par l'API.
@@ -97,3 +102,33 @@ Pour une base existante, exécutez `database/admin.sql` après la création des
 tables `statut` et `rendezvous`. Les comptes des employés sont stockés dans
 `personne` et identifiés par leur rôle.
 L'extension PHP `pdo_sqlite` est requise.
+
+### Corbeille
+
+La corbeille est accessible aux administrateurs à `/admin/corbeille`. Les
+éléments supprimés restent restaurables pendant 30 jours. Les dépendances déjà
+dans la corbeille sont supprimées avec l'élément parent lors d'une suppression
+définitive ; une dépendance encore active bloque l'action.
+
+Pour une base existante, appliquez la migration du journal :
+
+```bash
+sqlite3 database/veterinaire.sqlite < database/migrations/corbeille.sql
+```
+
+La purge automatique doit être planifiée par l'hôte. Depuis la racine du projet,
+la commande à exécuter quotidiennement est :
+
+```bash
+vendor/bin/runway corbeille:purger
+```
+
+Par exemple, une entrée cron à 03:00 (en remplaçant le chemin par celui du
+déploiement) peut être :
+
+```cron
+0 3 * * * cd /chemin/vers/veterinaire && vendor/bin/runway corbeille:purger
+```
+
+Les éléments bloqués par des dépendances actives restent dans la corbeille ; la
+commande les signale et termine en erreur afin qu'ils ne soient pas ignorés.

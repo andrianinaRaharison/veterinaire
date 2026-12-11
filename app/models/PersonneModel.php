@@ -22,6 +22,7 @@ class PersonneModel extends AbstractEntityModel
              FROM personne p
              LEFT JOIN role r ON r.id_role = p.id_role
              WHERE p.email = :email COLLATE NOCASE
+               AND p.deleted_at IS NULL
              LIMIT 1'
         );
         $statement->execute([':email' => $email]);
@@ -53,6 +54,7 @@ class PersonneModel extends AbstractEntityModel
              FROM personne p
              JOIN role r ON r.id_role = p.id_role
              WHERE p.id_personne = :id_personne
+               AND p.deleted_at IS NULL
                AND r.libelle = 'Visiteur'"
         );
         $statement->execute([':id_personne' => $idPersonne]);
@@ -114,7 +116,8 @@ class PersonneModel extends AbstractEntityModel
         $statement = $this->pdo->prepare(
             'UPDATE personne
              SET nom = :nom, email = :email, telephone = :telephone
-             WHERE id_personne = :id_personne'
+             WHERE id_personne = :id_personne
+               AND deleted_at IS NULL'
         );
         $statement->execute([
             ':nom' => $nom,
@@ -160,7 +163,10 @@ class PersonneModel extends AbstractEntityModel
         }
 
         $statement = $this->pdo->prepare(
-            'UPDATE personne SET mot_de_passe = :mot_de_passe WHERE id_personne = :id_personne'
+            'UPDATE personne
+             SET mot_de_passe = :mot_de_passe
+             WHERE id_personne = :id_personne
+               AND deleted_at IS NULL'
         );
         $statement->execute([
             ':mot_de_passe' => $passwordHash,
@@ -184,6 +190,7 @@ class PersonneModel extends AbstractEntityModel
              FROM personne p
              JOIN role r ON r.id_role = p.id_role
              WHERE p.id_personne = :id_personne
+               AND p.deleted_at IS NULL
                AND r.libelle = 'Visiteur'"
         );
         $statement->execute([':id_personne' => $idPersonne]);

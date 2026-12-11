@@ -73,6 +73,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/employes/add', [ AdminController::class, 'addEmploye' ]);
 		$router->post('/employes/update', [ AdminController::class, 'updateEmploye' ]);
 		$router->post('/employes/delete', [ AdminController::class, 'deleteEmploye' ]);
+		$router->get('/corbeille', [ AdminController::class, 'corbeille' ]);
+		$router->post('/corbeille/restaurer', [ AdminController::class, 'restoreTrashItem' ]);
+		$router->post('/corbeille/supprimer', [ AdminController::class, 'permanentlyDeleteTrashItem' ]);
 	}, [
 		AuthenticationMiddleware::class,
 		new RoleMiddleware($app, ['admin']),
@@ -84,7 +87,6 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/animaux', [ AnimalController::class, 'store' ]);
 		$router->get('/animaux/@id:[0-9]+', [ AnimalController::class, 'show' ]);
 		$router->put('/animaux/@id:[0-9]+', [ AnimalController::class, 'update' ]);
-		$router->delete('/animaux/@id:[0-9]+', [ AnimalController::class, 'destroy' ]);
 
 		$entities = [
 			'/personnes' => PersonneController::class,
@@ -100,8 +102,26 @@ $router->group('', function(Router $router) use ($app) {
 			$router->post($path, [ $controller, 'store' ]);
 			$router->get($path . '/@id:[0-9]+', [ $controller, 'show' ]);
 			$router->put($path . '/@id:[0-9]+', [ $controller, 'update' ]);
-			$router->delete($path . '/@id:[0-9]+', [ $controller, 'destroy' ]);
 		}
 	});
+
+	$router->group('/api', function(Router $router) {
+		$router->delete('/animaux/@id:[0-9]+', [ AnimalController::class, 'destroy' ]);
+
+		$entities = [
+			'/personnes' => PersonneController::class,
+			'/races' => RaceController::class,
+			'/proprietaires' => ProprietaireController::class,
+			'/proprietaire-animaux' => ProprietaireAnimalController::class,
+			'/contacts-urgence' => ContactUrgenceController::class,
+			'/veterinaires' => VeterinaireController::class,
+		];
+		foreach ($entities as $path => $controller) {
+			$router->delete($path . '/@id:[0-9]+', [ $controller, 'destroy' ]);
+		}
+	}, [
+		AuthenticationMiddleware::class,
+		new RoleMiddleware($app, ['admin']),
+	]);
 	
 }, [ SecurityHeadersMiddleware::class ]);

@@ -25,20 +25,44 @@ class AdminModel extends AbstractEntityModel
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(CASE WHEN date(date_heure) = date('now') THEN 1 ELSE 0 END), 0) AS today,
                     COALESCE(SUM(CASE WHEN datetime(date_heure) >= datetime('now') THEN 1 ELSE 0 END), 0) AS upcoming
-             FROM rendezvous"
+             FROM rendezvous rv
+             JOIN animal a ON a.id_animal = rv.id_animal
+             JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
+             JOIN personne p ON p.id_personne = v.id_personne
+             WHERE rv.deleted_at IS NULL
+               AND a.deleted_at IS NULL
+               AND v.deleted_at IS NULL
+               AND p.deleted_at IS NULL"
         )->fetch(PDO::FETCH_ASSOC);
 
         $clientCounts = $this->pdo->query(
             'SELECT COUNT(DISTINCT pr.id_personne) AS total,
-                    COUNT(DISTINCT CASE WHEN pa.id_animal IS NOT NULL THEN pr.id_personne END) AS with_animals
+                    COUNT(DISTINCT CASE WHEN a.id_animal IS NOT NULL THEN pr.id_personne END) AS with_animals
              FROM proprietaire pr
-             LEFT JOIN proprietaire_animal pa ON pa.id_proprietaire = pr.id_proprietaire'
+             JOIN personne p ON p.id_personne = pr.id_personne
+             LEFT JOIN proprietaire_animal pa ON pa.id_proprietaire = pr.id_proprietaire
+               AND pa.deleted_at IS NULL
+             LEFT JOIN animal a ON a.id_animal = pa.id_animal
+               AND a.deleted_at IS NULL
+             WHERE pr.deleted_at IS NULL
+               AND p.deleted_at IS NULL'
         )->fetch(PDO::FETCH_ASSOC);
 
         $appointmentsByStatus = $this->pdo->query(
             'SELECT s.nom_statut AS statut, COUNT(rv.id_rendezvous) AS total
              FROM statut s
              LEFT JOIN rendezvous rv ON rv.id_statut = s.id_statut
+               AND rv.deleted_at IS NULL
+               AND EXISTS (
+                   SELECT 1
+                   FROM animal a
+                   JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
+                   JOIN personne p ON p.id_personne = v.id_personne
+                   WHERE a.id_animal = rv.id_animal
+                     AND a.deleted_at IS NULL
+                     AND v.deleted_at IS NULL
+                     AND p.deleted_at IS NULL
+               )
              GROUP BY s.id_statut, s.nom_statut
              ORDER BY total DESC, s.nom_statut'
         )->fetchAll(PDO::FETCH_ASSOC);
@@ -76,17 +100,24 @@ class AdminModel extends AbstractEntityModel
                             JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
                             JOIN personne proprietaire ON proprietaire.id_personne = pr.id_personne
                             WHERE pa.id_animal = a.id_animal
+                              AND pa.deleted_at IS NULL
+                              AND pr.deleted_at IS NULL
+                              AND proprietaire.deleted_at IS NULL
                             ORDER BY proprietaire.nom
                         )
                     ), 'Non renseigné') AS nom_proprietaire
              FROM rendezvous rv
              JOIN animal a ON a.id_animal = rv.id_animal
-             LEFT JOIN race ON race.id_race = a.id_race
+             LEFT JOIN race ON race.id_race = a.id_race AND race.deleted_at IS NULL
              JOIN veterinaire v ON v.id_veterinaire = rv.id_veterinaire
              JOIN personne veterinaire ON veterinaire.id_personne = v.id_personne
              JOIN statut s ON s.id_statut = rv.id_statut
              LEFT JOIN statut_admin sa ON sa.libelle = s.nom_statut
-             WHERE datetime(rv.date_heure) >= datetime('now')
+             WHERE rv.deleted_at IS NULL
+               AND a.deleted_at IS NULL
+               AND v.deleted_at IS NULL
+               AND veterinaire.deleted_at IS NULL
+               AND datetime(rv.date_heure) >= datetime('now')
              ORDER BY datetime(rv.date_heure), rv.id_rendezvous"
         )->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -162,7 +193,7 @@ class AdminModel extends AbstractEntityModel
                 $sql .= ', mot_de_passe = :mot_de_passe';
                 $params[':mot_de_passe'] = $this->hashPassword($mot_de_passe);
             }
-            $sql .= ' WHERE id_personne = :id_personne';
+            $sql .= ' WHERE id_personne = :id_personne AND deleted_at IS NULL';
 
             $statement = $this->pdo->prepare($sql);
             $statement->execute($params);
@@ -184,11 +215,20 @@ class AdminModel extends AbstractEntityModel
                 return false;
             }
             if ($role === 'Veterinaire') {
-                $this->removeVeterinarianRecord($id_personne);
+                $statement = $this->pdo->prepare(
+                    'UPDATE veterinaire
+                     SET deleted_at = CURRENT_TIMESTAMP
+                     WHERE id_personne = :id_personne
+                       AND deleted_at IS NULL'
+                );
+                $statement->execute([':id_personne' => $id_personne]);
             }
 
             $statement = $this->pdo->prepare(
-                'DELETE FROM personne WHERE id_personne = :id_personne'
+                'UPDATE personne
+                 SET deleted_at = CURRENT_TIMESTAMP
+                 WHERE id_personne = :id_personne
+                   AND deleted_at IS NULL'
             );
             $statement->execute([':id_personne' => $id_personne]);
 
@@ -203,7 +243,8 @@ class AdminModel extends AbstractEntityModel
             "SELECT p.id_personne, p.nom, r.libelle AS role, p.email
              FROM personne p
              JOIN role r ON r.id_role = p.id_role
-             WHERE r.libelle IN ('Receptionniste', 'Veterinaire')
+             WHERE p.deleted_at IS NULL
+               AND r.libelle IN ('Receptionniste', 'Veterinaire')
              ORDER BY p.nom, p.id_personne"
         )->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -236,7 +277,8 @@ class AdminModel extends AbstractEntityModel
         $statement = $this->pdo->prepare(
             'UPDATE rendezvous
              SET id_statut = :id_statut
-             WHERE id_rendezvous = :id_rendezvous'
+             WHERE id_rendezvous = :id_rendezvous
+               AND deleted_at IS NULL'
         );
         $statement->execute([
             ':id_statut' => (int) $idRendezvousStatut,
@@ -250,7 +292,10 @@ class AdminModel extends AbstractEntityModel
     {
         $this->validateId($id_rendezvous);
         $statement = $this->pdo->prepare(
-            'DELETE FROM rendezvous WHERE id_rendezvous = :id_rendezvous'
+            'UPDATE rendezvous
+             SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id_rendezvous = :id_rendezvous
+               AND deleted_at IS NULL'
         );
         $statement->execute([':id_rendezvous' => $id_rendezvous]);
 
@@ -329,6 +374,7 @@ class AdminModel extends AbstractEntityModel
              FROM personne p
              JOIN role r ON r.id_role = p.id_role
              WHERE p.id_personne = :id_personne
+               AND p.deleted_at IS NULL
                AND r.libelle IN ('Receptionniste', 'Veterinaire')"
         );
         $statement->execute([':id_personne' => $idPersonne]);
@@ -340,7 +386,10 @@ class AdminModel extends AbstractEntityModel
     private function ensureVeterinarianRecord(int $idPersonne): void
     {
         $statement = $this->pdo->prepare(
-            'SELECT 1 FROM veterinaire WHERE id_personne = :id_personne LIMIT 1'
+            'SELECT 1
+             FROM veterinaire
+             WHERE id_personne = :id_personne AND deleted_at IS NULL
+             LIMIT 1'
         );
         $statement->execute([':id_personne' => $idPersonne]);
         if ($statement->fetchColumn() !== false) {
@@ -377,7 +426,9 @@ class AdminModel extends AbstractEntityModel
         }
 
         $statement = $this->pdo->prepare(
-            'DELETE FROM veterinaire WHERE id_personne = :id_personne'
+            'UPDATE veterinaire
+             SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id_personne = :id_personne AND deleted_at IS NULL'
         );
         $statement->execute([':id_personne' => $idPersonne]);
     }

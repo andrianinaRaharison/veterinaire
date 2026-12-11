@@ -24,7 +24,7 @@ abstract class AbstractEntityModel
     public function getAll(): array
     {
         $sql = sprintf(
-            'SELECT %s FROM %s ORDER BY %s DESC',
+            'SELECT %s FROM %s WHERE deleted_at IS NULL ORDER BY %s DESC',
             $this->selectFields(),
             static::TABLE,
             static::PRIMARY_KEY
@@ -38,7 +38,7 @@ abstract class AbstractEntityModel
     {
         $this->validateId($id);
         $sql = sprintf(
-            'SELECT %s FROM %s WHERE %s = :id',
+            'SELECT %s FROM %s WHERE %s = :id AND deleted_at IS NULL',
             $this->selectFields(),
             static::TABLE,
             static::PRIMARY_KEY
@@ -109,7 +109,7 @@ abstract class AbstractEntityModel
     {
         $this->validateId($id);
         $sql = sprintf(
-            'DELETE FROM %s WHERE %s = :id',
+            'UPDATE %s SET deleted_at = CURRENT_TIMESTAMP WHERE %s = :id AND deleted_at IS NULL',
             static::TABLE,
             static::PRIMARY_KEY
         );

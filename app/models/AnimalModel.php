@@ -34,7 +34,7 @@ class AnimalModel extends AbstractEntityModel
         $statement = $this->pdo->prepare("
             SELECT COUNT(*)
             FROM animal a
-            LEFT JOIN race r ON r.id_race = a.id_race
+            LEFT JOIN race r ON r.id_race = a.id_race AND r.deleted_at IS NULL
             $where
         ");
         $statement->execute($params);
@@ -70,6 +70,9 @@ class AnimalModel extends AbstractEntityModel
                            JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
                            JOIN personne p ON p.id_personne = pr.id_personne
                            WHERE pa.id_animal = a.id_animal
+                             AND pa.deleted_at IS NULL
+                             AND pr.deleted_at IS NULL
+                             AND p.deleted_at IS NULL
                            ORDER BY p.nom
                        )
                    ) AS proprietaires,
@@ -80,11 +83,13 @@ class AnimalModel extends AbstractEntityModel
                            FROM contact_urgence cu
                            JOIN personne p ON p.id_personne = cu.id_personne
                            WHERE cu.id_animal = a.id_animal
+                             AND cu.deleted_at IS NULL
+                             AND p.deleted_at IS NULL
                            ORDER BY p.nom
                        )
                    ) AS contacts_urgence
             FROM animal a
-            LEFT JOIN race r ON r.id_race = a.id_race
+            LEFT JOIN race r ON r.id_race = a.id_race AND r.deleted_at IS NULL
             $where
             ORDER BY ($orderBy IS NULL) ASC, $orderBy $direction, a.nom COLLATE NOCASE ASC, a.id_animal ASC
         ";
@@ -115,11 +120,13 @@ class AnimalModel extends AbstractEntityModel
     {
         $search = isset($filters['q']) && is_string($filters['q']) ? trim($filters['q']) : '';
         if ($search === '') {
-            return ['', []];
+            return ['WHERE a.deleted_at IS NULL', []];
         }
 
         $where = "
-            WHERE a.nom LIKE :q_nom COLLATE NOCASE
+            WHERE a.deleted_at IS NULL
+              AND (
+               a.nom LIKE :q_nom COLLATE NOCASE
                OR a.espece LIKE :q_espece COLLATE NOCASE
                OR r.nom LIKE :q_race COLLATE NOCASE
                OR EXISTS (
@@ -127,14 +134,22 @@ class AnimalModel extends AbstractEntityModel
                    FROM proprietaire_animal pa
                    JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
                    JOIN personne p ON p.id_personne = pr.id_personne
-                   WHERE pa.id_animal = a.id_animal AND p.nom LIKE :q_proprietaire COLLATE NOCASE
+                   WHERE pa.id_animal = a.id_animal
+                     AND pa.deleted_at IS NULL
+                     AND pr.deleted_at IS NULL
+                     AND p.deleted_at IS NULL
+                     AND p.nom LIKE :q_proprietaire COLLATE NOCASE
                )
                OR EXISTS (
                    SELECT 1
                    FROM contact_urgence cu
                    JOIN personne p ON p.id_personne = cu.id_personne
-                   WHERE cu.id_animal = a.id_animal AND p.nom LIKE :q_contact COLLATE NOCASE
+                   WHERE cu.id_animal = a.id_animal
+                     AND cu.deleted_at IS NULL
+                     AND p.deleted_at IS NULL
+                     AND p.nom LIKE :q_contact COLLATE NOCASE
                )
+              )
         ";
         $pattern = '%' . $search . '%';
         $params = [
@@ -163,6 +178,9 @@ class AnimalModel extends AbstractEntityModel
                            JOIN proprietaire pr ON pr.id_proprietaire = pa.id_proprietaire
                            JOIN personne p ON p.id_personne = pr.id_personne
                            WHERE pa.id_animal = a.id_animal
+                             AND pa.deleted_at IS NULL
+                             AND pr.deleted_at IS NULL
+                             AND p.deleted_at IS NULL
                            ORDER BY p.nom
                        )
                    ) AS proprietaires,
@@ -173,12 +191,15 @@ class AnimalModel extends AbstractEntityModel
                            FROM contact_urgence cu
                            JOIN personne p ON p.id_personne = cu.id_personne
                            WHERE cu.id_animal = a.id_animal
+                             AND cu.deleted_at IS NULL
+                             AND p.deleted_at IS NULL
                            ORDER BY p.nom
                        )
                    ) AS contacts_urgence
             FROM animal a
-            LEFT JOIN race r ON r.id_race = a.id_race
+            LEFT JOIN race r ON r.id_race = a.id_race AND r.deleted_at IS NULL
             WHERE a.id_animal = :id
+              AND a.deleted_at IS NULL
         ");
         $statement->execute([':id' => $id]);
         $result = $statement->fetch(PDO::FETCH_ASSOC);
@@ -201,7 +222,15 @@ class AnimalModel extends AbstractEntityModel
             } elseif (filter_var($values[':id_race'], FILTER_VALIDATE_INT) === false || (int) $values[':id_race'] <= 0) {
                 throw new InvalidArgumentException('Identifiant de race invalide.');
             } else {
-                $values[':id_race'] = (int) $values[':id_race'];
+                $raceId = (int) $values[':id_race'];
+                $statement = $this->pdo->prepare(
+                    'SELECT 1 FROM race WHERE id_race = :id_race AND deleted_at IS NULL'
+                );
+                $statement->execute([':id_race' => $raceId]);
+                if ($statement->fetchColumn() === false) {
+                    throw new InvalidArgumentException('Race introuvable.');
+                }
+                $values[':id_race'] = $raceId;
             }
         }
 

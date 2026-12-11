@@ -156,9 +156,9 @@ Limite constatée : les routes `/api/...` ne sont pas protégées par les middle
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -168,7 +168,7 @@ Limite constatée : les routes `/api/...` ne sont pas protégées par les middle
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
+- [x] Base SQLite créée par script
 - [ ] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**

@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AbstractEntityModel;
+use app\utils\AuthSession;
 use flight\Engine;
 use InvalidArgumentException;
 use JsonException;
@@ -59,6 +60,11 @@ abstract class AbstractEntityController
 
     public function destroy(string $id): void
     {
+        if (!AuthSession::hasValidCsrfToken($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null)) {
+            $this->app->json(['error' => 'Requête invalide.'], 403);
+            return;
+        }
+
         $this->respond(function () use ($id): array {
             if (!$this->model->delete((int) $id)) {
                 throw new EntityNotFoundException('Enregistrement introuvable.');
