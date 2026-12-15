@@ -12,4 +12,15 @@ class RendezvousController extends AbstractEntityController
     {
         parent::__construct($app, new RendezvousModel($app->db()));
     }
+
+    public function store(): void
+    {
+        $this->respond(function (): array {
+            $rendezvous = $this->model->create($this->requestData());
+            $id = (int) $rendezvous['id_rendezvous'];
+            \Flight::response()->header('Location', "/api/v1/rendezvous/$id");
+
+            return $rendezvous;
+        }, 201);
+    }
 }

@@ -6,7 +6,6 @@ use app\models\AbstractEntityModel;
 use app\utils\AuthSession;
 use flight\Engine;
 use InvalidArgumentException;
-use JsonException;
 use Throwable;
 
 abstract class AbstractEntityController
@@ -22,6 +21,8 @@ abstract class AbstractEntityController
 
     public function index(): void
     {
+       
+
         $this->respond(function (): array {
             return $this->model->getAll();
         });
@@ -79,6 +80,8 @@ abstract class AbstractEntityController
     {
         try {
             $this->app->json($action(), $successStatus, true, 'utf-8', JSON_PRETTY_PRINT);
+        } catch (InvalidJsonBodyException $e) {
+            \Reponse::erreur('Corps JSON invalide', 400);
         } catch (EntityNotFoundException $e) {
             $this->app->json(['error' => $e->getMessage()], 404);
         } catch (InvalidArgumentException $e) {
@@ -97,14 +100,9 @@ abstract class AbstractEntityController
             return $_POST;
         }
 
-        try {
-            $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException $e) {
-            throw new InvalidArgumentException('Le corps de la requête JSON est invalide.');
-        }
-
+        $data = json_decode($body, true);
         if (!is_array($data)) {
-            throw new InvalidArgumentException('Le corps de la requête doit être un objet JSON.');
+            throw new InvalidJsonBodyException();
         }
 
         return $data;
@@ -112,5 +110,9 @@ abstract class AbstractEntityController
 }
 
 class EntityNotFoundException extends \RuntimeException
+{
+}
+
+class InvalidJsonBodyException extends \RuntimeException
 {
 }

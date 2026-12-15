@@ -69,3 +69,47 @@ Set-Cookie: tracy-session=7463267545; expires=Wed, 15 Dec 2027 13:38:04 GMT; Max
 Content-Type: application/json; charset=utf-8
 
 {"error":true,"status":404,"message":"La page ou la ressource demandée est introuvable."}
+
+=== Test API rendez-vous ===
+Les valeurs Set-Cookie sont masquées.
+
+Création — commande exécutée :
+curl -i --silent --show-error -X POST http://localhost:8000/api/v1/rendezvous -H 'Content-Type: application/json' -d '{"id_veterinaire":4,"id_animal":4,"date_heure":"2026-12-21 10:00:00","id_statut":1}'
+
+Réponse :
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:53:49 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=[masqué]
+Location: /api/v1/rendezvous/9
+Content-Type: application/json
+
+{
+    "id_rendezvous": 9,
+    "id_veterinaire": 4,
+    "id_animal": 4,
+    "date_heure": "2026-12-21 10:00:00",
+    "id_statut": 1
+}
+
+Modification — commande exécutée :
+curl -i --silent --show-error -X PUT http://localhost:8000/api/v1/rendezvous/9 -H 'Content-Type: application/json' -d '{"id_veterinaire":4,"id_animal":4,"date_heure":"2026-12-21 11:00:00","id_statut":2}'
+
+Réponse :
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:53:55 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=[masqué]
+Content-Type: application/json
+
+{
+    "id_rendezvous": 9,
+    "id_veterinaire": 4,
+    "id_animal": 4,
+    "date_heure": "2026-12-21 11:00:00",
+    "id_statut": 2
+}
