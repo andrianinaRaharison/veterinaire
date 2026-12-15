@@ -32,6 +32,15 @@ $router->group('', function(Router $router) use ($app) {
         $router->put('/rendezvous/@id:[0-9]+', [ ApiRendezvousController::class, 'update' ]);
         $router->delete('/rendezvous/@id:[0-9]+', [ ApiRendezvousController::class, 'destroy' ]);
 	});
+    
+    Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        // page 404 HTML existante
+    }
+    });
+
 
 
 });
