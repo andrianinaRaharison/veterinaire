@@ -1,0 +1,60 @@
+ curl -i http://localhost:8000/api/v1/rendezvous
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:30:35 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=c50f8acfb7; expires=Wed, 15 Dec 2027 13:30:35 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+[
+    {
+        "id_rendezvous": 8,
+        "id_veterinaire": 4,
+        "id_animal": 4,
+        "date_heure": "2026-12-19 16:00:00",
+        "id_statut": 1
+    },
+    {
+        "id_rendezvous": 7,
+        "id_veterinaire": 3,
+        "id_animal": 3,
+        "date_heure": "2026-12-18 15:00:00",
+        "id_statut": 2
+    },
+    {
+        "id_rendezvous": 6,
+        "id_veterinaire": 1,
+        "id_animal": 2,
+        "date_heure": "2026-12-16 13:30:00",
+        "id_statut": 1
+    },
+    {
+        "id_rendezvous": 5,
+        "id_veterinaire": 2,
+        "id_animal": 1,
+        "date_heure": "2026-12-15 09:30:00",
+        "id_statut": 2
+    },
+    {
+        "id_rendezvous": 4,
+        "id_veterinaire": 4,
+        "id_animal": 4,
+        "date_heure": "2026-12-14 11:15:00",
+        "id_statut": 2
+    },
+    {
+        "id_rendezvous": 3,
+        "id_veterinaire": 3,
+        "id_animal": 3,
+        "date_heure": "2026-12-13 14:00:00",
+        "id_statut": 1
+    },
+    {
+        "id_rendezvous": 2,
+        "id_veterinaire": 2,
+        "id_animal": 2,
+        "date_heure": "2026-12-12 10:30:00",
+        "id_statut": 2
+    }
+]

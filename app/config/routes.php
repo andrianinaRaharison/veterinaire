@@ -83,7 +83,7 @@ $router->group('', function(Router $router) use ($app) {
 	]);
 
 	$router->group('/api', function(Router $router) {
-		$router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
+		// $router->get('/users', [ ApiExampleController::class, 'getUsers' ]);
 		$router->get('/animaux', [ AnimalController::class, 'index' ]);
 		$router->post('/animaux', [ AnimalController::class, 'store' ]);
 		$router->get('/animaux/@id:[0-9]+', [ AnimalController::class, 'show' ]);
