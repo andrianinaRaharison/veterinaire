@@ -13,6 +13,79 @@ class RendezvousModel extends AbstractEntityModel
     protected const FIELDS = ['id_veterinaire', 'id_animal', 'date_heure', 'id_statut'];
     protected const REQUIRED_FIELDS = ['id_veterinaire', 'id_animal', 'date_heure', 'id_statut'];
 
+    /** @param array<string, mixed> $data
+     *  @return array<string, string>
+     */
+    public static function valider(array $data): array
+    {
+        $errors = [];
+        foreach ([
+            'id_veterinaire' => 'identifiant de vétérinaire positif attendu',
+            'id_animal' => 'identifiant d’animal positif attendu',
+            'id_statut' => 'statut invalide',
+        ] as $field => $message) {
+            $id = filter_var($data[$field] ?? null, FILTER_VALIDATE_INT);
+            if ($id === false || $id < 1) {
+                $errors[$field] = $message;
+            }
+        }
+
+        $dateTime = $data['date_heure'] ?? null;
+        if (!is_string($dateTime)) {
+            $errors['date_heure'] = 'date et heure invalides';
+        } else {
+            try {
+                self::normalizeDateTime($dateTime);
+            } catch (InvalidArgumentException $e) {
+                $errors['date_heure'] = 'date et heure invalides';
+            }
+        }
+
+        return $errors;
+    }
+
+    /** @param array<string, mixed> $data
+     *  @return array<string, string>
+     */
+    public function validerReferences(array $data): array
+    {
+        $references = [
+            'id_veterinaire' => [
+                'SELECT 1
+                 FROM veterinaire v
+                 JOIN personne p ON p.id_personne = v.id_personne
+                 WHERE v.id_veterinaire = :id
+                   AND v.deleted_at IS NULL
+                   AND p.deleted_at IS NULL',
+                'Vétérinaire introuvable.',
+            ],
+            'id_animal' => [
+                'SELECT 1 FROM animal WHERE id_animal = :id AND deleted_at IS NULL',
+                'Animal introuvable.',
+            ],
+            'id_statut' => [
+                'SELECT 1 FROM statut WHERE id_statut = :id',
+                'Statut introuvable.',
+            ],
+        ];
+        $errors = [];
+
+        foreach ($references as $field => [$sql, $message]) {
+            $id = filter_var($data[$field] ?? null, FILTER_VALIDATE_INT);
+            if ($id === false || $id < 1) {
+                continue;
+            }
+
+            $statement = $this->pdo->prepare($sql);
+            $statement->execute([':id' => $id]);
+            if ($statement->fetchColumn() === false) {
+                $errors[$field] = $message;
+            }
+        }
+
+        return $errors;
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function getRendezvousByVeterinaire(int $id_veterinaire): array
     {
@@ -121,7 +194,7 @@ class RendezvousModel extends AbstractEntityModel
         );
         $this->validateReference('SELECT 1 FROM animal WHERE id_animal = :id AND deleted_at IS NULL', $id_animal, 'Animal');
         $this->validateReference('SELECT 1 FROM statut WHERE id_statut = :id', $id_statut, 'Statut');
-        $date_heure = $this->normalizeDateTime($date_heure);
+        $date_heure = self::normalizeDateTime($date_heure);
 
         $statement = $this->pdo->prepare(
             'INSERT INTO rendezvous (id_veterinaire, id_animal, date_heure, id_statut)
@@ -149,7 +222,7 @@ class RendezvousModel extends AbstractEntityModel
             $this->validateId($id_veterinaire);
         }
         $this->validateReference('SELECT 1 FROM statut WHERE id_statut = :id', $id_statut, 'Statut');
-        $date_heure = $this->normalizeDateTime($date_heure);
+        $date_heure = self::normalizeDateTime($date_heure);
 
         $sql = 'UPDATE rendezvous
                 SET date_heure = :date_heure, id_statut = :id_statut
@@ -244,7 +317,7 @@ class RendezvousModel extends AbstractEntityModel
         }
     }
 
-    private function normalizeDateTime(string $value): string
+    private static function normalizeDateTime(string $value): string
     {
         foreach ([
             ['!Y-m-d\TH:i', 'Y-m-d\TH:i'],
@@ -263,4 +336,7 @@ class RendezvousModel extends AbstractEntityModel
 
         throw new InvalidArgumentException('Date et heure de rendez-vous invalides.');
     }
+
+   
+
 }

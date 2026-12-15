@@ -113,3 +113,18 @@ Content-Type: application/json
     "date_heure": "2026-12-21 11:00:00",
     "id_statut": 2
 }
+
+
+\\partie 5:
+
+ curl -i -X POST http://localhost:8000/api/v1/rendezvous \
+  -H "Content-Type: application/json" -d '{"id_veterinaire":4,"id_animal":0,"date_heure":"2026-12-21 11:00:00","id_statut":2}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:24:37 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=5080c7e686; expires=Wed, 15 Dec 2027 14:24:37 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Content-Type: application/json
+
+{"errors":{"id_animal":"identifiant d\u2019animal positif attendu"}}(base) toky@toky-HP-ProBook-430-G5:/mnt/data/S5/Rojo/veterinaire$ 

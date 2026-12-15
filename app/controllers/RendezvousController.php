@@ -65,11 +65,22 @@ class RendezvousController
 	public function add(): void
 	{
 		$this->handleMutation(function (int $idVeterinaire): string {
+			$idAnimal = $this->postedPositiveInteger('id_animal');
+			$dateHeure = $this->postedString('date_heure');
+			$idStatut = $this->postedPositiveInteger('id_statut');
+			$data = [
+				'id_veterinaire' => $idVeterinaire,
+				'id_animal' => $idAnimal,
+				'date_heure' => $dateHeure,
+				'id_statut' => $idStatut,
+			];
+			$this->assertValidRendezvousData($data);
+
 			$this->rendezvousModel->addRendezvous(
 				$idVeterinaire,
-				$this->postedPositiveInteger('id_animal'),
-				$this->postedString('date_heure'),
-				$this->postedPositiveInteger('id_statut')
+				$idAnimal,
+				$dateHeure,
+				$idStatut
 			);
 
 			return 'Le rendez-vous a été ajouté.';
@@ -80,10 +91,21 @@ class RendezvousController
 	{
 		$this->handleMutation(function (int $idVeterinaire): string {
 			$idRendezvous = $this->postedPositiveInteger('id_rendezvous');
+			$dateHeure = $this->postedString('date_heure');
+			$idStatut = $this->postedPositiveInteger('id_statut');
+			$existing = $this->rendezvousModel->getById($idRendezvous);
+			if ($existing === null) {
+				throw new InvalidArgumentException('Rendez-vous introuvable ou non assigné à votre compte.');
+			}
+			$this->assertValidRendezvousData(array_merge($existing, [
+				'date_heure' => $dateHeure,
+				'id_statut' => $idStatut,
+			]));
+
 			if (!$this->rendezvousModel->updateRendezvous(
 				$idRendezvous,
-				$this->postedString('date_heure'),
-				$this->postedPositiveInteger('id_statut'),
+				$dateHeure,
+				$idStatut,
 				$idVeterinaire
 			)) {
 				throw new InvalidArgumentException('Rendez-vous introuvable ou non assigné à votre compte.');
@@ -91,6 +113,22 @@ class RendezvousController
 
 			return 'Le rendez-vous a été mis à jour.';
 		});
+	}
+
+	/** @param array<string, mixed> $data */
+	private function assertValidRendezvousData(array $data): void
+	{
+		$errors = RendezvousModel::valider($data);
+		if ($errors === []) {
+			return;
+		}
+
+		$messages = [];
+		foreach ($errors as $field => $message) {
+			$messages[] = $field . ' : ' . $message;
+		}
+
+		throw new InvalidArgumentException(implode('; ', $messages));
 	}
 
 	public function delete(): void

@@ -82,6 +82,8 @@ abstract class AbstractEntityController
             $this->app->json($action(), $successStatus, true, 'utf-8', JSON_PRETTY_PRINT);
         } catch (InvalidJsonBodyException $e) {
             \Reponse::erreur('Corps JSON invalide', 400);
+        } catch (EntityValidationException $e) {
+            $this->app->json(['errors' => $e->errors()], 400);
         } catch (EntityNotFoundException $e) {
             $this->app->json(['error' => $e->getMessage()], 404);
         } catch (InvalidArgumentException $e) {
@@ -115,4 +117,23 @@ class EntityNotFoundException extends \RuntimeException
 
 class InvalidJsonBodyException extends \RuntimeException
 {
+}
+
+class EntityValidationException extends \RuntimeException
+{
+    /** @var array<string, string> */
+    private array $validationErrors;
+
+    /** @param array<string, string> $validationErrors */
+    public function __construct(array $validationErrors)
+    {
+        $this->validationErrors = $validationErrors;
+        parent::__construct('Les données envoyées sont invalides.');
+    }
+
+    /** @return array<string, string> */
+    public function errors(): array
+    {
+        return $this->validationErrors;
+    }
 }
